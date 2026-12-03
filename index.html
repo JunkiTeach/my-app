@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ターゲット1900 3秒テスト</title>
+<style>
+:root{--bg:#eef2f6;--fg:#14202e;--mu:#5f6e7e;--card:#fff;--ln:#d3dce6;--ac:#1d4ed8;--acf:#fff;--ok:#12805c;--tri:#b7790a;--ng:#c8372d;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e141b;--fg:#e8eef5;--mu:#93a1b1;--card:#18212b;--ln:#2a3644;--ac:#6d96ff;--acf:#0b1220;--ok:#3ed0a0;--tri:#f0b24a;--ng:#ff7f75;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e141b;--fg:#e8eef5;--mu:#93a1b1;--card:#18212b;--ln:#2a3644;--ac:#6d96ff;--acf:#0b1220;--ok:#3ed0a0;--tri:#f0b24a;--ng:#ff7f75;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 -apple-system,"Hiragino Sans","Noto Sans JP",system-ui,sans-serif}
+#app{max-width:480px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:22px;margin:8px 0 2px}h2{font-size:18px;margin:4px 0}
+.mu{color:var(--mu);font-size:14px;margin:4px 0 14px}
+button{font:inherit;color:inherit;cursor:pointer}
+.row{display:flex;justify-content:space-between;align-items:center;width:100%;padding:14px 16px;margin:0 0 8px;background:var(--card);border:1px solid var(--ln);border-radius:12px;text-align:left}
+.row small{color:var(--mu);margin-left:10px}.row em{font-style:normal;color:var(--mu);font-size:14px}
+.btn{display:block;width:100%;min-height:56px;margin:10px 0;border:0;border-radius:14px;background:var(--ac);color:var(--acf);font-weight:700;font-size:17px}
+.ghost{background:transparent;border:1px solid var(--ln);border-radius:12px;padding:10px 14px;margin:4px 6px 0 0;color:var(--mu);font-size:14px}
+.btn.sec{background:var(--card);color:var(--fg);border:1px solid var(--ln)}
+.btn.ng{background:var(--ng);color:#fff}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:28px 18px;text-align:center;margin:12px 0}
+.word{font-size:40px;font-weight:700;letter-spacing:.01em;word-break:break-word}
+.mean{font-size:22px;margin-top:12px}
+.timer{font:700 34px/1 ui-monospace,Menlo,monospace;margin-top:18px;color:var(--ok)}
+.timer.t{color:var(--tri)}.timer.x{color:var(--ng)}
+.bar{height:6px;background:var(--ln);border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ac)}
+.badge{display:inline-block;font-size:30px;font-weight:700;margin-top:10px}.o{color:var(--ok)}.t{color:var(--tri)}.x{color:var(--ng)}
+.top{display:flex;align-items:center;justify-content:space-between;color:var(--mu);font-size:14px;margin-bottom:6px}.nv{width:46px;height:38px;border:1px solid var(--ln);border-radius:10px;background:var(--card);color:var(--fg);font-size:20px;line-height:1}.nv:disabled{opacity:.25}.nv.hm{width:auto;padding:0 12px;font-size:13px}.top{gap:8px}.ct{flex:1;text-align:center}
+textarea{width:100%;min-height:200px;box-sizing:border-box;padding:12px;border:1px solid var(--ln);border-radius:12px;background:var(--card);color:var(--fg);font:14px/1.5 ui-monospace,Menlo,monospace}
+.ex .us{color:var(--fg);font-weight:700;margin-bottom:14px}.ex .en{color:var(--fg)}.ex .jp{margin-top:2px}
+.ex{margin-top:14px;padding-top:12px;border-top:1px solid var(--ln);text-align:left;font-size:15px;color:var(--mu);white-space:pre-line}
+.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:10px 0 14px}.tabs button{flex:1;padding:10px 4px;border:1px solid var(--ln);border-radius:10px;background:var(--card);font-size:13px;color:var(--mu)}.tabs button.on{background:var(--ac);color:var(--acf);border-color:var(--ac);font-weight:700}
+.rg{margin:10px 0;color:var(--mu);font-size:14px}.rg input{width:84px;padding:8px;border:1px solid var(--ln);border-radius:8px;background:var(--card);color:var(--fg);font:inherit}
+.stat{display:flex;justify-content:space-around;font-size:26px;font-weight:700;margin:12px 0}.stat small{display:block;font-size:12px;color:var(--mu);font-weight:400}
+.ti{display:block;width:100%;box-sizing:border-box;padding:12px;margin:8px 0;border:1px solid var(--ln);border-radius:10px;background:var(--card);color:var(--fg);font:inherit}
+</style></head><body><div id="app"></div>
+<script>
+const K='tango3_v1',B=100,SYM={o:'◯',t:'△',x:'✕'};
+let S={words:[],prog:{}},cb=0,tm=null,t0=0;
+try{const r=localStorage.getItem(K);if(r)S=JSON.parse(r)}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S));localStorage.setItem(K+'_t',Date.now())}catch(e){}queuePush()};
+const app=document.getElementById('app');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const nb=()=>Math.ceil(S.words.length/B);
+const P=b=>S.prog[b]||(S.prog[b]={r:1,q:null,pos:0,m:{}});
+const ids=b=>{const a=[];for(let i=b*B;i<Math.min(S.words.length,(b+1)*B);i++)a.push(i);return a};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function setFor(b,r){const m=P(b).m,g=(i,k)=>(m[i]||[])[k],a=ids(b);
+ if(r==1)return a;
+ if(r==2)return a.filter(i=>g(i,0)&&g(i,0)!='o');
+ if(r==3)return a.filter(i=>g(i,1)&&g(i,1)!='o');
+ if(r==4)return a.filter(i=>g(i,2)=='x');
+ return a.filter(i=>(m[i]||[]).slice(0,4).some(v=>v&&v!='o'))}
+const DESC=['','全体を確認して、◯△✕に仕分けます。','1周目で△✕だった単語を復習します。','2周目で△✕だった単語を、もう一度復習します。','3周目で✕だった単語だけを復習します。','1〜4周目で△か✕が一度でもついた単語を総復習します。'];
+
+function home(){
+ if(!S.words.length)return imp();
+ let h=`<h1>ターゲット1900 3秒テスト</h1>${tabBar(0)}<p class="mu">全${S.words.length}語・${B}語ずつ5周</p>`;
+ for(let b=0;b<nb();b++){const p=S.prog[b];
+  const st=!p?'未開始':p.r>5?'完了':`第${p.r}周${p.q?'（途中）':''}`;
+  h+=`<button class="row" data-b="${b}"><span>${rng(b)}</span><em>${st}</em></button>`}
+ h+=`<div style="margin-top:14px"><button class="ghost" id="imp">単語を入れ替える</button><button class="ghost" id="exb">例文を追加する</button><button class="ghost" id="acb">${A?'同期：ON':'ログイン／同期'}</button><button class="ghost" id="rst">進捗をリセット</button></div>`;
+ app.innerHTML=h;
+ app.querySelectorAll('.row').forEach(el=>el.onclick=()=>intro(+el.dataset.b));
+ document.getElementById('imp').onclick=imp;document.getElementById('exb').onclick=exImp;document.getElementById('acb').onclick=()=>acct();bindTabs();
+ const r=document.getElementById('rst');let armed=false;
+ r.onclick=()=>{if(!armed){armed=true;r.textContent='もう一度タップで確定';return}S.prog={};save();home()}}
+
+function imp(){
+ app.innerHTML=`<h1>単語を入れる</h1><p class="mu">1行に1語、「英単語 タブまたはカンマ 意味」の形で貼り付けます。先頭に番号がついた3列（No.・英単語・意味）もそのまま使えます。範囲を指定すると、その番号の単語だけを読み込みます。</p><textarea id="ta" placeholder="abandon,捨てる&#10;ability,能力"></textarea><div class="rg">使う範囲：No.<input id="r1" type="number" min="1" placeholder="最初"> 〜 <input id="r2" type="number" min="1" placeholder="最後"></div><p class="mu" id="msg"></p><button class="btn" id="go">読み込む</button>${S.words.length?'<button class="btn sec" id="bk">キャンセル</button>':''}<button class="ghost" id="smp">サンプル10語で試す</button>`;
+ const ta=document.getElementById('ta'),msg=document.getElementById('msg'),r1=document.getElementById('r1'),r2=document.getElementById('r2');
+ const parse=txt=>txt.split(/\r?\n/).map(l=>l.match(/^\s*(?:(\d+)\s*[\t,|]\s*(?=[^\t,|]+[\t,|]))?([^\t,|]+?)\s*[\t,|]\s*(.+?)\s*$/)).filter(Boolean).map(m=>({n:m[1]?+m[1]:0,e:m[2],j:m[3]}));
+ document.getElementById('go').onclick=()=>{let w=parse(ta.value);const a=+r1.value||0,b=+r2.value||1e9;if(r1.value||r2.value)w=w.filter((x,i)=>{const k=x.n||i+1;return k>=a&&k<=b});const seen=new Set();w=w.filter(x=>{const k=x.e.toLowerCase();if(seen.has(k))return false;seen.add(k);return true});if(!w.length){msg.textContent='読み取れる行がありません。「単語,意味」の形になっているか確認してください。';return}
+  S={words:w,prog:{},ex:S.ex||{},exj:S.exj||{}};save();home()};
+ document.getElementById('smp').onclick=()=>{ta.value='apple,りんご\nbook,本\ncity,都市\ndream,夢\nearth,地球\nfriend,友達\ngreen,緑の\nhouse,家\nisland,島\njourney,旅'};
+ const bk=document.getElementById('bk');if(bk)bk.onclick=home}
+
+function intro(b){
+ cb=b;const p=P(b);
+ if(p.q&&p.pos<p.q.length)return test();
+ while(p.r>1&&p.r<=5&&!setFor(b,p.r).length)p.r++;
+ if(p.r>5)return done();
+ const n=setFor(b,p.r).length;
+ app.innerHTML=`<div class="top"><span>${rng(b)}</span><span>${p.r} / 5周</span></div><div class="card"><h2>第${p.r}周</h2><p class="mu">${DESC[p.r]}</p><div class="word" style="font-size:34px">${n}語</div></div><button class="btn" id="st">始める</button><button class="btn sec" id="hm">ホームへ</button>`;
+ document.getElementById('st').onclick=()=>{p.q=p.r==1?setFor(b,1):shuffle(setFor(b,p.r));p.pos=0;p.max=0;save();test()};
+ document.getElementById('hm').onclick=home}
+
+function test(){
+ const p=P(cb),i=p.q[p.pos],w=S.words[i];
+ app.innerHTML=`${navBar(cb==='rnd'?'ランダム':'第'+p.r+'周',p.pos+1,p.q.length,p.pos>0,p.pos<(p.max||0))}<div class="bar"><i style="width:${p.pos/p.q.length*100}%"></i></div><div class="card"><div class="word">${esc(w.e)}</div><div class="timer" id="tt">0.0</div></div><button class="btn" id="rc">思い出した</button><button class="btn sec" id="dk">わからない</button>`;
+ const tt=document.getElementById('tt');t0=performance.now();clearInterval(tm);
+ tm=setInterval(()=>{const e=(performance.now()-t0)/1000;tt.textContent=Math.min(e,10).toFixed(1);tt.className='timer'+(e>3?' t':'')+(e>=10?' x':'');if(e>=10)reveal(i,'x',false)},100);
+ document.getElementById('rc').onclick=()=>{const e=(performance.now()-t0)/1000;reveal(i,e<=3?'o':e<=10?'t':'x',e<10,e)};
+ document.getElementById('dk').onclick=()=>reveal(i,'x',false);
+ bindNav(()=>{p.pos--;save();test()},()=>{p.pos++;save();test()})}
+
+function reveal(i,mark,rec,e){const p=P(cb);
+ clearInterval(tm);const w=S.words[i];
+ app.innerHTML=`${navBar(cb==='rnd'?'ランダム':'第'+p.r+'周',p.pos+1,p.q.length,true,false)}<div class="card"><div class="word">${esc(w.e)}</div><div class="mean">${esc(w.j)}</div>${exHtml(w)}${rec?`<div class="badge ${mark}">${SYM[mark]}</div><div class="mu">${e.toFixed(1)}秒で思い出した</div>`:`<div class="badge x">✕</div><div class="mu">思い出せなかった</div>`}</div>`
+ +(rec?`<button class="btn" id="a">意味は合っていた（${SYM[mark]}）</button><button class="btn ng" id="b">意味が違った（✕にする）</button>`:`<button class="btn" id="a">次へ</button>`);
+ document.getElementById('a').onclick=()=>commit(i,rec?mark:'x');
+ const b=document.getElementById('b');if(b)b.onclick=()=>commit(i,'x');bindNav(()=>test())}
+
+function commit(i,mark){
+ const p=P(cb);(p.m[i]=p.m[i]||[])[p.r-1]=mark;p.pos++;p.max=Math.max(p.max||0,p.pos);save();
+ if(p.pos<p.q.length)test();else endRound()}
+
+function endRound(){
+ if(cb==='rnd')return rndEnd();
+ const p=P(cb),fr=p.r,c={o:0,t:0,x:0};
+ p.q.forEach(i=>c[p.m[i][fr-1]]++);
+ p.r++;p.q=null;p.pos=0;save();
+ app.innerHTML=`<h1>第${fr}周 おつかれさま</h1><div class="stat"><div class="o">${c.o}<small>◯</small></div><div class="t">${c.t}<small>△</small></div><div class="x">${c.x}<small>✕</small></div></div><button class="btn" id="nx">${fr<5?'次の周へ':'結果を見る'}</button><button class="btn sec" id="hm">ホームへ</button>`;
+ document.getElementById('nx').onclick=()=>intro(cb);
+ document.getElementById('hm').onclick=home}
+
+function done(){
+ const b=cb,m=P(b).m,a=ids(b);
+ const first=a.filter(i=>m[i]&&m[i][0]=='o').length,rest=a.length-first;
+ const bad=a.filter(i=>(m[i]||[]).some(v=>v&&v!='o')).length;
+ app.innerHTML=`<h1>${rng(b)} 完了</h1><div class="stat"><div class="o">${first}<small>最初から◯</small></div><div class="t">${bad}<small>△✕がついた語</small></div></div><p class="mu">全${a.length}語のうち、${rest}語を5周で復習しました。</p><button class="btn" id="hm">ホームへ</button><button class="btn sec" id="rs">この範囲をやり直す</button>`;
+ document.getElementById('hm').onclick=home;
+ document.getElementById('rs').onclick=()=>{delete S.prog[b];save();intro(b)}}
+const rng=b=>{const e=Math.min(S.words.length,(b+1)*B);return 'No.'+(S.words[b*B].n||b*B+1)+'–'+(S.words[e-1].n||e)};
+const exOf=w=>(S.ex||{})[w.e.toLowerCase()]||'';
+const navBar=(l,pos,len,b,f)=>`<div class="top"><button class="nv" id="nvb"${b?'':' disabled'}>〈</button><button class="nv hm" id="nvh">ホーム</button><span class="ct">${l}　${pos} / ${len}</span><button class="nv" id="nvf"${f?'':' disabled'}>〉</button></div>`;
+const bindNav=(b,f)=>{const h=document.getElementById('nvh');if(h)h.onclick=()=>{clearInterval(tm);home()};const x=document.getElementById('nvb'),y=document.getElementById('nvf');if(x&&b)x.onclick=b;if(y&&f)y.onclick=f};
+const exjOf=w=>(S.exj||{})[w.e.toLowerCase()]||'';
+const exEn=w=>{const t=exOf(w),k=t.indexOf(': ');return k<0?'':t.slice(k+2)};
+const fmtU=a=>{const o=[];let d=0,c='';for(const ch of a){if(ch==='（')d++;if(ch==='）')d--;if(ch==='／'&&d===0){o.push(c);c=''}else c+=ch}o.push(c);return o.map(s=>s.trim()).filter(Boolean).map(s=>{const m=s.match(/^(.*?)（(.*)）$/);return m?m[1].trim()+'：'+m[2]:s})};
+const exHtml=w=>{const t=exOf(w);if(!t)return'';const k=t.indexOf(': '),a=k<0?t:t.slice(0,k),b=k<0?'':t.slice(k+2),j=exjOf(w);return `<div class="ex"><div class="us">${fmtU(a).map(esc).join('<br>')}</div>${b?'<div class="en">'+esc(b)+'</div>':''}${j?'<div class="jp">'+esc(j)+'</div>':''}</div>`};
+function exImp(){
+ const n=Object.keys(S.ex||{}).length;
+ app.innerHTML=`<h1>例文を追加</h1><p class="mu">1行に1語、「英単語 | 用法: 例文 | 和訳」の形（和訳は省略可）で貼り付けます。答え合わせの画面に表示されます。現在${n}語ぶんが登録されています。同じ単語は上書きされます。</p><textarea id="xt" placeholder="tend | tend to do（〜しがちだ）: Students tend to forget..."></textarea><p class="mu" id="xm"></p><button class="btn" id="xg">追加する</button><button class="btn sec" id="xb">ホームへ</button>`;
+ document.getElementById('xb').onclick=home;
+ document.getElementById('xg').onclick=()=>{S.ex=S.ex||{};let c=0;const m=document.getElementById('xm');document.getElementById('xt').value.split(/\r?\n/).forEach(l=>{const p=l.split('|');if(p.length<2)return;const e=p[0].trim().toLowerCase(),t=p[1].trim(),j=(p[2]||'').trim();if(e&&t){S.ex[e]=t;if(j){S.exj=S.exj||{};S.exj[e]=j}c++}});if(!c){m.textContent='読み取れる行がありません。「英単語 | 例文」の形になっているか確認してください。';return}save();m.textContent=c+'語ぶん追加しました。'}}
+let XS=null;
+function exPool(a,b){const nums=S.words.map((w,i)=>w.n||i+1);return S.words.map((w,i)=>i).filter(i=>nums[i]>=a&&nums[i]<=b&&exEn(S.words[i])&&exjOf(S.words[i]))}
+function exCfg(){
+ const nums=S.words.map((w,i)=>w.n||i+1),hi=Math.max(...nums);
+ app.innerHTML=`<h1>ターゲット1900 3秒テスト</h1>${tabBar(2)}<p class="mu">英語の例文を見て、和訳を考える練習です。「訳せた」を押すまでの秒数を測るだけで、◯△✕の判定はしません。例文と和訳が登録されている単語だけが出ます。</p><div class="rg">範囲：No.<input id="ea" type="number" value="1"> 〜 <input id="eb" type="number" value="${hi}"></div><div class="rg">問題数：<input id="ec" type="number" value="20"> 問</div><p class="mu" id="em"></p><button class="btn" id="ego">始める</button>`;
+ bindTabs();
+ document.getElementById('ego').onclick=()=>{const p=exPool(+document.getElementById('ea').value||1,+document.getElementById('eb').value||1e9);
+  if(!p.length){document.getElementById('em').textContent='対象の単語がありません。ホームの「例文を追加する」から、和訳つきの例文を追加してください。';return}
+  const c=+document.getElementById('ec').value||20;XS={q:shuffle(p).slice(0,c),pos:0,t:[]};exTest()}}
+function exTest(){
+ const i=XS.q[XS.pos],w=S.words[i];
+ app.innerHTML=`${navBar('例文練習',XS.pos+1,XS.q.length,XS.pos>0,XS.pos<(XS.max||0))}<div class="bar"><i style="width:${XS.pos/XS.q.length*100}%"></i></div><div class="card"><div class="mean" style="margin:0;font-size:24px;line-height:1.5">${esc(exEn(w))}</div><div class="timer" id="xtm" style="color:var(--ac)">0.0</div></div><button class="btn" id="xd">訳せた</button><button class="btn sec" id="xs">答えを見る（記録しない）</button>`;
+ const tt=document.getElementById('xtm');t0=performance.now();clearInterval(tm);
+ tm=setInterval(()=>{tt.textContent=((performance.now()-t0)/1000).toFixed(1)},100);
+ document.getElementById('xd').onclick=()=>exShow(i,(performance.now()-t0)/1000);
+ document.getElementById('xs').onclick=()=>exShow(i,null);
+ bindNav(()=>{XS.pos--;exTest()},()=>{XS.pos++;exTest()})}
+function exShow(i,e){
+ clearInterval(tm);const w=S.words[i];if(e!=null)XS.t[XS.pos]=e;
+ app.innerHTML=`${navBar('例文練習',XS.pos+1,XS.q.length,true,false)}<div class="card"><div class="word" style="font-size:28px">${esc(w.e)}</div>${exHtml(w)}${e!=null?`<div class="badge" style="font-size:26px;color:var(--ac)">${e.toFixed(1)}秒</div>`:''}</div><button class="btn" id="xn">次へ</button>`;
+ document.getElementById('xn').onclick=()=>{XS.pos++;XS.max=Math.max(XS.max||0,XS.pos);XS.pos<XS.q.length?exTest():exEnd()};bindNav(()=>exTest())}
+function exEnd(){
+ const t=XS.t.filter(x=>x!=null),avg=t.length?t.reduce((a,b)=>a+b,0)/t.length:0;
+ app.innerHTML=`<h1>例文練習 おつかれさま</h1><div class="stat"><div>${t.length}<small>記録した問題</small></div><div>${avg.toFixed(1)}<small>平均（秒）</small></div></div><button class="btn" id="xr">もう一度</button><button class="btn sec" id="xh">ホームへ</button>`;
+ document.getElementById('xr').onclick=exCfg;document.getElementById('xh').onclick=home}
+function tabBar(a){return `<div class="tabs">${['5周学習','ランダム','例文練習'].map((t,i)=>`<button data-t="${i}" class="${i==a?'on':''}">${t}</button>`).join('')}</div>`}
+function bindTabs(){app.querySelectorAll('.tabs button').forEach(el=>el.onclick=()=>{const t=+el.dataset.t;t==0?home():t==2?exCfg():rndCfg()})}
+function rndCfg(cap,tab){cap=cap||1900;tab=tab||1;window.RC=cap;window.RT=tab;
+ const nums=S.words.map((w,i)=>w.n||i+1),hi=Math.min(cap,Math.max(...nums));
+ app.innerHTML=`<h1>ターゲット1900 3秒テスト</h1>${tabBar(tab)}<p class="mu">下の欄で出題範囲を自由に選べます（例：1〜40、400〜500）。5周の進捗には影響しません。</p><div class="rg">出題範囲：No.<input id="ra" type="number" value="1"> 〜 <input id="rb" type="number" value="${hi}"></div><div class="rg">問題数：<input id="rc" type="number" value="50"> 問</div><p class="mu" id="rm"></p><button class="btn" id="rgo">始める</button><button class="btn sec" id="rh">ホームへ</button>`;
+ document.getElementById('rh').onclick=home;bindTabs();
+ document.getElementById('rgo').onclick=()=>{const a=+document.getElementById('ra').value,b=+document.getElementById('rb').value,c=+document.getElementById('rc').value||50;
+  const pool=S.words.map((w,i)=>i).filter(i=>nums[i]>=a&&nums[i]<=b);
+  if(!pool.length){document.getElementById('rm').textContent='その範囲に単語がありません。';return}
+  rndStart(shuffle(pool).slice(0,c))}}
+function rndStart(q){cb='rnd';S.prog.rnd={r:1,q,pos:0,m:{}};save();test()}
+function rndEnd(){
+ const p=S.prog.rnd,c={o:0,t:0,x:0};p.q.forEach(i=>c[p.m[i][0]]++);
+ const weak=p.q.filter(i=>p.m[i][0]!='o');
+ app.innerHTML=`<h1>ランダムテスト 結果</h1><div class="stat"><div class="o">${c.o}<small>◯</small></div><div class="t">${c.t}<small>△</small></div><div class="x">${c.x}<small>✕</small></div></div>${weak.length?`<button class="btn" id="rw">△✕の${weak.length}語をもう一度</button>`:''}<button class="btn sec" id="rnw">新しくランダム出題</button><button class="btn sec" id="rhm">ホームへ</button>`;
+ if(weak.length)document.getElementById('rw').onclick=()=>rndStart(shuffle(weak));
+ document.getElementById('rnw').onclick=()=>rndCfg(window.RC,window.RT);document.getElementById('rhm').onclick=home}
+/* ===== Supabase 同期（ログインした場合のみ動く。ログインしなくても従来どおり使える） ===== */
+const SB='https://zegvphchljcudfvvggxd.supabase.co';
+const AK='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InplZ3ZwaGNobGpjdWRmdnZnZ3hkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyNTUwMDgsImV4cCI6MjExMTgzMTAwOH0.3YQcnKHypOjcxmCEt-z7bqFmXTgR6FTbsYdknisc7ss';
+const AUTHK='tango3_auth';
+let A=null;try{A=JSON.parse(localStorage.getItem(AUTHK)||'null')}catch(e){}
+let syncMsg='',pushT=null,last={};
+const sbH=t=>({apikey:AK,Authorization:'Bearer '+(t||AK),'Content-Type':'application/json'});
+function setSync(m){syncMsg=m;const e=document.getElementById('sy');if(e)e.textContent=m}
+async function sbAuth(path,body){
+ const r=await fetch(SB+'/auth/v1/'+path,{method:'POST',headers:sbH(),body:JSON.stringify(body)});
+ const j=await r.json().catch(()=>({}));
+ if(!r.ok)throw new Error(j.error_description||j.msg||j.message||'認証に失敗しました');
+ return j}
+function setAuth(j){A={t:j.access_token,r:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000,id:j.user.id,email:j.user.email};try{localStorage.setItem(AUTHK,JSON.stringify(A))}catch(e){}}
+function signOut(){A=null;last={};clearTimeout(pushT);try{localStorage.removeItem(AUTHK)}catch(e){}}
+async function token(){
+ if(!A)throw new Error('no auth');
+ if(A.exp-Date.now()<60000){try{setAuth(await sbAuth('token?grant_type=refresh_token',{refresh_token:A.r}))}catch(e){signOut();throw e}}
+ return A.t}
+async function rest(method,qs,body,extra){
+ const t=await token();
+ const r=await fetch(SB+'/rest/v1/app_state'+qs,{method,headers:Object.assign(sbH(t),extra||{}),body:body?JSON.stringify(body):undefined});
+ if(!r.ok)throw new Error('HTTP '+r.status);
+ return method==='GET'?r.json():null}
+const cloudParts=()=>({words:S.words,ex:{ex:S.ex||{},exj:S.exj||{}},prog:S.prog});
+function queuePush(){if(!A)return;clearTimeout(pushT);pushT=setTimeout(push,1500)}
+async function push(){
+ if(!A)return;
+ try{
+  const parts=cloudParts(),rows=[],strs={};
+  for(const k in parts){const s=JSON.stringify(parts[k]);if(last[k]!==s){strs[k]=s;rows.push({user_id:A.id,key:k,data:parts[k],updated_at:new Date().toISOString()})}}
+  if(rows.length)await rest('POST','?on_conflict=user_id,key',rows,{Prefer:'resolution=merge-duplicates,return=minimal'});
+  for(const k in strs)last[k]=strs[k];
+  setSync('同期済み')
+ }catch(e){setSync('同期エラー：通信を確認してください')}}
+async function pull(){
+ try{
+  const rows=await rest('GET','?select=key,data,updated_at');
+  const lt=+localStorage.getItem(K+'_t')||0;let took=false;
+  rows.forEach(r=>{
+   if(Date.parse(r.updated_at)<=lt)return;
+   if(r.key==='words')S.words=r.data;
+   else if(r.key==='ex'){S.ex=r.data.ex||{};S.exj=r.data.exj||{}}
+   else if(r.key==='prog')S.prog=r.data;
+   took=true});
+  if(took){try{localStorage.setItem(K,JSON.stringify(S));localStorage.setItem(K+'_t',Date.now())}catch(e){}}
+  const parts=cloudParts();
+  rows.forEach(r=>{if(Date.parse(r.updated_at)>lt)last[r.key]=JSON.stringify(parts[r.key])});
+  setSync('同期済み');return took
+ }catch(e){setSync('同期エラー：通信を確認してください');return false}}
+function acct(msg){
+ if(A){
+  app.innerHTML=`<h1>アカウント</h1><p class="mu">${esc(A.email)} でログイン中です。単語・例文・進捗が、ログインした他の端末と同期されます。</p><p class="mu" id="sy">${esc(syncMsg)}</p><button class="btn" id="sn">今すぐ同期</button><button class="btn sec" id="so">ログアウト</button><button class="btn sec" id="hm">ホームへ</button>`;
+  document.getElementById('sn').onclick=async()=>{setSync('同期中…');await pull();await push();home()};
+  document.getElementById('so').onclick=()=>{signOut();acct()};
+ }else{
+  app.innerHTML=`<h1>ログイン</h1><p class="mu">ログインすると、単語・例文・進捗を他の端末と同期できます。ログインしなくても、この端末の中だけで使えます。</p><input class="ti" id="em" type="email" placeholder="メールアドレス" autocomplete="email"><input class="ti" id="pw" type="password" placeholder="パスワード（6文字以上）" autocomplete="current-password"><p class="mu" id="ms">${esc(msg||'')}</p><button class="btn" id="li">ログイン</button><button class="btn sec" id="su">新規登録</button><button class="btn sec" id="hm">ホームへ</button>`;
+  const cred=()=>({email:document.getElementById('em').value.trim(),password:document.getElementById('pw').value});
+  const fail=e=>{document.getElementById('ms').textContent=e.message||'うまくいきませんでした'};
+  const after=async()=>{await pull();await push();home()};
+  document.getElementById('li').onclick=async()=>{try{setAuth(await sbAuth('token?grant_type=password',cred()));await after()}catch(e){fail(e)}};
+  document.getElementById('su').onclick=async()=>{try{const j=await sbAuth('signup',cred());if(j.access_token){setAuth(j);await after()}else document.getElementById('ms').textContent='確認メールを送りました。メール内のリンクを開いてから、ログインしてください。'}catch(e){fail(e)}};
+ }
+ document.getElementById('hm').onclick=home}
+home();
+if(A)pull().then(t=>{if(!t)return;const on=app.querySelector('.tabs .on');if((on&&on.dataset.t==='0')||app.querySelector('#ta'))home()});
+</script></body></html>
