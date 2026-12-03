@@ -9,5 +9,5 @@ runs-on: ubuntu-latest
 steps:
 - name: Ping Supabase
 run: |
-curl -s -o /dev/null -H “apikey: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InplZ3ZwaGNobGpjdWRmdnZnZ3hkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyNTUwMDgsImV4cCI6MjExMTgzMTAwOH0.3YQcnKHypOjcxmCEt-z7bqFmXTgR6FTbsYdknisc7ss” “https://zegvphchljcudfvvggxd.supabase.co/rest/v1//rest/v1/テーブル名?select=id&limit=1”
+curl -s -o /dev/null -H “apikey: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InplZ3ZwaGNobGpjdWRmdnZnZ3hkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyNTUwMDgsImV4cCI6MjExMTgzMTAwOH0.3YQcnKHypOjcxmCEt-z7bqFmXTgR6FTbsYdknisc7ss”“https://zegvphchljcudfvvggxd.supabase.co/rest/v1//rest/v1/テーブル名?select=id&limit=1”
 echo “Ping done”
