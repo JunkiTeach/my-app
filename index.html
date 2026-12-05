@@ -29,15 +29,18 @@ button{font:inherit;color:inherit;cursor:pointer}
 textarea{width:100%;min-height:200px;box-sizing:border-box;padding:12px;border:1px solid var(--ln);border-radius:12px;background:var(--card);color:var(--fg);font:14px/1.5 ui-monospace,Menlo,monospace}
 .ex .us{color:var(--fg);font-weight:700;margin-bottom:14px}.ex .en{color:var(--fg)}.ex .jp{margin-top:2px}
 .ex{margin-top:14px;padding-top:12px;border-top:1px solid var(--ln);text-align:left;font-size:15px;color:var(--mu);white-space:pre-line}
-.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:10px 0 14px}.tabs button{flex:1;padding:10px 4px;border:1px solid var(--ln);border-radius:10px;background:var(--card);font-size:13px;color:var(--mu)}.tabs button.on{background:var(--ac);color:var(--acf);border-color:var(--ac);font-weight:700}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0 14px}.tabs button{flex:1;padding:10px 4px;border:1px solid var(--ln);border-radius:10px;background:var(--card);font-size:13px;color:var(--mu)}.tabs button.on{background:var(--ac);color:var(--acf);border-color:var(--ac);font-weight:700}
 .rg{margin:10px 0;color:var(--mu);font-size:14px}.rg input{width:84px;padding:8px;border:1px solid var(--ln);border-radius:8px;background:var(--card);color:var(--fg);font:inherit}
 .stat{display:flex;justify-content:space-around;font-size:26px;font-weight:700;margin:12px 0}.stat small{display:block;font-size:12px;color:var(--mu);font-weight:400}
 .ti{display:block;width:100%;box-sizing:border-box;padding:12px;margin:8px 0;border:1px solid var(--ln);border-radius:10px;background:var(--card);color:var(--fg);font:inherit}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chip{padding:6px 12px;border:1px solid var(--ln);border-radius:16px;background:var(--card);font-size:13px;color:var(--mu)}.chip.on{background:var(--ac);color:var(--acf);border-color:var(--ac)}
+.wk{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:10px 14px;margin:0 0 8px}.wh{display:flex;justify-content:space-between;align-items:center;gap:8px}.cts{display:flex;gap:8px;font-size:14px;font-weight:700;white-space:nowrap}.cts i{font-style:normal}.cts .o{font-weight:400;opacity:.7}.wm{color:var(--mu);font-size:14px;margin-top:4px}.wm.hid{display:none}.wk.open .wm.hid{display:block}
 </style></head><body><div id="app"></div>
 <script>
 const K='tango3_v1',B=100,SYM={o:'◯',t:'△',x:'✕'};
 let S={words:[],prog:{}},cb=0,tm=null,t0=0;
 try{const r=localStorage.getItem(K);if(r)S=JSON.parse(r)}catch(e){}
+if(!S.cnt){S.cnt={};try{for(const b in S.prog){const m=S.prog[b].m||{};for(const i in m)(m[i]||[]).forEach(v=>{if(v&&S.words[i]){const k=S.words[i].e.toLowerCase(),c=S.cnt[k]=S.cnt[k]||{o:0,t:0,x:0};c[v]++}})}}catch(e){}}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S));localStorage.setItem(K+'_t',Date.now())}catch(e){}queuePush()};
 const app=document.getElementById('app');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -71,7 +74,7 @@ function imp(){
  const ta=document.getElementById('ta'),msg=document.getElementById('msg'),r1=document.getElementById('r1'),r2=document.getElementById('r2');
  const parse=txt=>txt.split(/\r?\n/).map(l=>l.match(/^\s*(?:(\d+)\s*[\t,|]\s*(?=[^\t,|]+[\t,|]))?([^\t,|]+?)\s*[\t,|]\s*(.+?)\s*$/)).filter(Boolean).map(m=>({n:m[1]?+m[1]:0,e:m[2],j:m[3]}));
  document.getElementById('go').onclick=()=>{let w=parse(ta.value);const a=+r1.value||0,b=+r2.value||1e9;if(r1.value||r2.value)w=w.filter((x,i)=>{const k=x.n||i+1;return k>=a&&k<=b});const seen=new Set();w=w.filter(x=>{const k=x.e.toLowerCase();if(seen.has(k))return false;seen.add(k);return true});if(!w.length){msg.textContent='読み取れる行がありません。「単語,意味」の形になっているか確認してください。';return}
-  S={words:w,prog:{},ex:S.ex||{},exj:S.exj||{}};save();home()};
+  S={words:w,prog:{},ex:S.ex||{},exj:S.exj||{},cnt:S.cnt||{}};save();home()};
  document.getElementById('smp').onclick=()=>{ta.value='apple,りんご\nbook,本\ncity,都市\ndream,夢\nearth,地球\nfriend,友達\ngreen,緑の\nhouse,家\nisland,島\njourney,旅'};
  const bk=document.getElementById('bk');if(bk)bk.onclick=home}
 
@@ -102,7 +105,7 @@ function reveal(i,mark,rec,e){const p=P(cb);
  const b=document.getElementById('b');if(b)b.onclick=()=>commit(i,'x');bindNav(()=>test())}
 
 function commit(i,mark){
- const p=P(cb);(p.m[i]=p.m[i]||[])[p.r-1]=mark;p.pos++;p.max=Math.max(p.max||0,p.pos);save();
+ const p=P(cb);cnt(S.words[i],(p.m[i]||[])[p.r-1],-1);cnt(S.words[i],mark,1);(p.m[i]=p.m[i]||[])[p.r-1]=mark;p.pos++;p.max=Math.max(p.max||0,p.pos);save();
  if(p.pos<p.q.length)test();else endRound()}
 
 function endRound(){
@@ -159,8 +162,21 @@ function exEnd(){
  const t=XS.t.filter(x=>x!=null),avg=t.length?t.reduce((a,b)=>a+b,0)/t.length:0;
  app.innerHTML=`<h1>例文練習 おつかれさま</h1><div class="stat"><div>${t.length}<small>記録した問題</small></div><div>${avg.toFixed(1)}<small>平均（秒）</small></div></div><button class="btn" id="xr">もう一度</button><button class="btn sec" id="xh">ホームへ</button>`;
  document.getElementById('xr').onclick=exCfg;document.getElementById('xh').onclick=home}
-function tabBar(a){return `<div class="tabs">${['5周学習','ランダム','例文練習'].map((t,i)=>`<button data-t="${i}" class="${i==a?'on':''}">${t}</button>`).join('')}</div>`}
-function bindTabs(){app.querySelectorAll('.tabs button').forEach(el=>el.onclick=()=>{const t=+el.dataset.t;t==0?home():t==2?exCfg():rndCfg()})}
+function cnt(w,m,d){if(!m||!w)return;const k=w.e.toLowerCase(),c=(S.cnt=S.cnt||{})[k]=S.cnt[k]||{o:0,t:0,x:0};c[m]=Math.max(0,c[m]+d)}
+let WK={f:'a',s:'x',h:''};
+function weak(){
+ const cn=S.cnt||{};
+ const L=S.words.map((w,i)=>({i,w,c:cn[w.e.toLowerCase()]||{o:0,t:0,x:0}})).filter(o=>WK.f=='t'?o.c.t>0:WK.f=='x'?o.c.x>0:o.c.t+o.c.x>0);
+ L.sort(WK.s=='x'?(a,b)=>b.c.x-a.c.x||b.c.t-a.c.t||a.i-b.i:WK.s=='t'?(a,b)=>b.c.t-a.c.t||b.c.x-a.c.x||a.i-b.i:(a,b)=>a.i-b.i);
+ const chip=(g,v,l,on)=>`<button class="chip${on?' on':''}" data-g="${g}" data-v="${v}">${l}</button>`;
+ app.innerHTML=`<h1>ターゲット1900 3秒テスト</h1>${tabBar(3)}<p class="mu">△か✕がついたことのある単語と、ついた回数です（◯の回数は参考）。5周学習やランダムで判定するたびに増えます。単語をタップすると、隠した意味が見えます。</p><div class="chips">${chip('f','a','△か✕',WK.f=='a')}${chip('f','t','△あり',WK.f=='t')}${chip('f','x','✕あり',WK.f=='x')}</div><div class="chips">${chip('s','x','✕の多い順',WK.s=='x')}${chip('s','t','△の多い順',WK.s=='t')}${chip('s','n','番号順',WK.s=='n')}${chip('h','1','意味を隠す',!!WK.h)}</div><p class="mu">${L.length}語</p>${L.length?`<button class="btn" id="wt">この${L.length}語をランダム出題</button>`:''}<div>${L.map(o=>`<div class="wk"><div class="wh"><b>${o.w.n||o.i+1}　${esc(o.w.e)}</b><span class="cts"><i class="t">△${o.c.t}</i><i class="x">✕${o.c.x}</i><i class="o">◯${o.c.o}</i></span></div><div class="wm${WK.h?' hid':''}">${esc(o.w.j)}</div></div>`).join('')}</div><div style="margin-top:14px"><button class="ghost" id="wr">回数をリセット</button></div>`;
+ bindTabs();
+ app.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const g=b.dataset.g;WK[g]=g=='h'?(WK.h?'':'1'):b.dataset.v;weak()});
+ app.querySelectorAll('.wk').forEach(r=>r.onclick=()=>r.classList.toggle('open'));
+ const wt=document.getElementById('wt');if(wt)wt.onclick=()=>rndStart(shuffle(L.map(o=>o.i)));
+ const wr=document.getElementById('wr');let armed=false;wr.onclick=()=>{if(!armed){armed=true;wr.textContent='もう一度タップで確定';return}S.cnt={};save();weak()}}
+function tabBar(a){return `<div class="tabs">${['5周学習','ランダム','例文練習','苦手'].map((t,i)=>`<button data-t="${i}" class="${i==a?'on':''}">${t}</button>`).join('')}</div>`}
+function bindTabs(){app.querySelectorAll('.tabs button').forEach(el=>el.onclick=()=>{const t=+el.dataset.t;t==0?home():t==2?exCfg():t==3?weak():rndCfg()})}
 function rndCfg(cap,tab){cap=cap||1900;tab=tab||1;window.RC=cap;window.RT=tab;
  const nums=S.words.map((w,i)=>w.n||i+1),hi=Math.min(cap,Math.max(...nums));
  app.innerHTML=`<h1>ターゲット1900 3秒テスト</h1>${tabBar(tab)}<p class="mu">下の欄で出題範囲を自由に選べます（例：1〜40、400〜500）。5周の進捗には影響しません。</p><div class="rg">出題範囲：No.<input id="ra" type="number" value="1"> 〜 <input id="rb" type="number" value="${hi}"></div><div class="rg">問題数：<input id="rc" type="number" value="50"> 問</div><p class="mu" id="rm"></p><button class="btn" id="rgo">始める</button><button class="btn sec" id="rh">ホームへ</button>`;
@@ -201,7 +217,7 @@ async function rest(method,qs,body,extra){
  const r=await fetch(SB+'/rest/v1/app_state'+qs,{method,headers:Object.assign(sbH(t),extra||{}),body:body?JSON.stringify(body):undefined});
  if(!r.ok)throw new Error('HTTP '+r.status);
  return method==='GET'?r.json():null}
-const cloudParts=()=>({words:S.words,ex:{ex:S.ex||{},exj:S.exj||{}},prog:S.prog});
+const cloudParts=()=>({words:S.words,ex:{ex:S.ex||{},exj:S.exj||{}},prog:S.prog,cnt:S.cnt||{}});
 function queuePush(){if(!A)return;clearTimeout(pushT);pushT=setTimeout(push,1500)}
 async function push(){
  if(!A)return;
@@ -221,6 +237,7 @@ async function pull(){
    if(r.key==='words')S.words=r.data;
    else if(r.key==='ex'){S.ex=r.data.ex||{};S.exj=r.data.exj||{}}
    else if(r.key==='prog')S.prog=r.data;
+   else if(r.key==='cnt')S.cnt=r.data;
    took=true});
   if(took){try{localStorage.setItem(K,JSON.stringify(S));localStorage.setItem(K+'_t',Date.now())}catch(e){}}
   const parts=cloudParts();
