@@ -35,6 +35,8 @@ textarea{width:100%;min-height:200px;box-sizing:border-box;padding:12px;border:1
 .ti{display:block;width:100%;box-sizing:border-box;padding:12px;margin:8px 0;border:1px solid var(--ln);border-radius:10px;background:var(--card);color:var(--fg);font:inherit}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chip{padding:6px 12px;border:1px solid var(--ln);border-radius:16px;background:var(--card);font-size:13px;color:var(--mu)}.chip.on{background:var(--ac);color:var(--acf);border-color:var(--ac)}
 .wk{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:10px 14px;margin:0 0 8px}.wh{display:flex;justify-content:space-between;align-items:center;gap:8px}.cts{display:flex;gap:8px;font-size:14px;font-weight:700;white-space:nowrap}.cts i{font-style:normal}.cts .o{font-weight:400;opacity:.7}.wm{color:var(--mu);font-size:14px;margin-top:4px}.wm.hid{display:none}.wk.open .wm.hid{display:block}
+.emo{font-size:46px;line-height:1.2;margin-top:12px}.imglink{display:inline-block;margin-top:10px;font-size:14px;color:var(--ac);text-decoration:none;border:1px solid var(--ln);border-radius:16px;padding:6px 14px}
+.ety{margin-top:12px;padding-top:10px;border-top:1px dashed var(--ln);text-align:left;font-size:14px;color:var(--mu)}.ety b{color:var(--fg)}
 </style></head><body><div id="app"></div>
 <script>
 const K='tango3_v1',B=100,SYM={o:'◯',t:'△',x:'✕'};
@@ -62,10 +64,10 @@ function home(){
  for(let b=0;b<nb();b++){const p=S.prog[b];
   const st=!p?'未開始':p.r>5?'完了':`第${p.r}周${p.q?'（途中）':''}`;
   h+=`<button class="row" data-b="${b}"><span>${rng(b)}</span><em>${st}</em></button>`}
- h+=`<div style="margin-top:14px"><button class="ghost" id="imp">単語を入れ替える</button><button class="ghost" id="exb">例文を追加する</button><button class="ghost" id="acb">${A?'同期：ON':'ログイン／同期'}</button><button class="ghost" id="rst">進捗をリセット</button></div>`;
+ h+=`<div style="margin-top:14px"><button class="ghost" id="imp">単語を入れ替える</button><button class="ghost" id="exb">例文を追加する</button><button class="ghost" id="emb">イメージを追加</button><button class="ghost" id="etb">語源を追加</button><button class="ghost" id="acb">${A?'同期：ON':'ログイン／同期'}</button><button class="ghost" id="rst">進捗をリセット</button></div>`;
  app.innerHTML=h;
  app.querySelectorAll('.row').forEach(el=>el.onclick=()=>intro(+el.dataset.b));
- document.getElementById('imp').onclick=imp;document.getElementById('exb').onclick=exImp;document.getElementById('acb').onclick=()=>acct();bindTabs();
+ document.getElementById('imp').onclick=imp;document.getElementById('exb').onclick=exImp;document.getElementById('emb').onclick=emoImp;document.getElementById('etb').onclick=etyImp;document.getElementById('acb').onclick=()=>acct();bindTabs();
  const r=document.getElementById('rst');let armed=false;
  r.onclick=()=>{if(!armed){armed=true;r.textContent='もう一度タップで確定';return}S.prog={};save();home()}}
 
@@ -74,7 +76,7 @@ function imp(){
  const ta=document.getElementById('ta'),msg=document.getElementById('msg'),r1=document.getElementById('r1'),r2=document.getElementById('r2');
  const parse=txt=>txt.split(/\r?\n/).map(l=>l.match(/^\s*(?:(\d+)\s*[\t,|]\s*(?=[^\t,|]+[\t,|]))?([^\t,|]+?)\s*[\t,|]\s*(.+?)\s*$/)).filter(Boolean).map(m=>({n:m[1]?+m[1]:0,e:m[2],j:m[3]}));
  document.getElementById('go').onclick=()=>{let w=parse(ta.value);const a=+r1.value||0,b=+r2.value||1e9;if(r1.value||r2.value)w=w.filter((x,i)=>{const k=x.n||i+1;return k>=a&&k<=b});const seen=new Set();w=w.filter(x=>{const k=x.e.toLowerCase();if(seen.has(k))return false;seen.add(k);return true});if(!w.length){msg.textContent='読み取れる行がありません。「単語,意味」の形になっているか確認してください。';return}
-  S={words:w,prog:{},ex:S.ex||{},exj:S.exj||{},cnt:S.cnt||{}};save();home()};
+  S={words:w,prog:{},ex:S.ex||{},exj:S.exj||{},cnt:S.cnt||{},emo:S.emo||{},ety:S.ety||{}};save();home()};
  document.getElementById('smp').onclick=()=>{ta.value='apple,りんご\nbook,本\ncity,都市\ndream,夢\nearth,地球\nfriend,友達\ngreen,緑の\nhouse,家\nisland,島\njourney,旅'};
  const bk=document.getElementById('bk');if(bk)bk.onclick=home}
 
@@ -99,7 +101,7 @@ function test(){
 
 function reveal(i,mark,rec,e){const p=P(cb);
  clearInterval(tm);const w=S.words[i];
- app.innerHTML=`${navBar(cb==='rnd'?'ランダム':'第'+p.r+'周',p.pos+1,p.q.length,true,false)}<div class="card"><div class="word">${esc(w.e)}</div><div class="mean">${esc(w.j)}</div>${exHtml(w)}${rec?`<div class="badge ${mark}">${SYM[mark]}</div><div class="mu">${e.toFixed(1)}秒で思い出した</div>`:`<div class="badge x">✕</div><div class="mu">思い出せなかった</div>`}</div>`
+ app.innerHTML=`${navBar(cb==='rnd'?'ランダム':'第'+p.r+'周',p.pos+1,p.q.length,true,false)}<div class="card"><div class="word">${esc(w.e)}</div><div class="mean">${esc(w.j)}</div>${emoHtml(w)}${exHtml(w)}${etyHtml(w)}${rec?`<div class="badge ${mark}">${SYM[mark]}</div><div class="mu">${e.toFixed(1)}秒で思い出した</div>`:`<div class="badge x">✕</div><div class="mu">思い出せなかった</div>`}</div>`
  +(rec?`<button class="btn" id="a">意味は合っていた（${SYM[mark]}）</button><button class="btn ng" id="b">意味が違った（✕にする）</button>`:`<button class="btn" id="a">次へ</button>`);
  document.getElementById('a').onclick=()=>commit(i,rec?mark:'x');
  const b=document.getElementById('b');if(b)b.onclick=()=>commit(i,'x');bindNav(()=>test())}
@@ -132,6 +134,20 @@ const exjOf=w=>(S.exj||{})[w.e.toLowerCase()]||'';
 const exEn=w=>{const t=exOf(w),k=t.indexOf(': ');return k<0?'':t.slice(k+2)};
 const fmtU=a=>{const o=[];let d=0,c='';for(const ch of a){if(ch==='（')d++;if(ch==='）')d--;if(ch==='／'&&d===0){o.push(c);c=''}else c+=ch}o.push(c);return o.map(s=>s.trim()).filter(Boolean).map(s=>{const m=s.match(/^(.*?)（(.*)）$/);return m?m[1].trim()+'：'+m[2]:s})};
 const exHtml=w=>{const t=exOf(w);if(!t)return'';const k=t.indexOf(': '),a=k<0?t:t.slice(0,k),b=k<0?'':t.slice(k+2),j=exjOf(w);return `<div class="ex"><div class="us">${fmtU(a).map(esc).join('<br>')}</div>${b?'<div class="en">'+esc(b)+'</div>':''}${j?'<div class="jp">'+esc(j)+'</div>':''}</div>`};
+const etyOf=w=>(S.ety||{})[w.e.toLowerCase()]||null;
+const etyHtml=w=>{const e=etyOf(w);if(!e)return'';return `<div class="ety"><b>🧩 ${esc(e.a)}</b>${e.b?'<br>'+esc(e.b):''}${e.c?'<br>仲間：'+esc(e.c):''}</div>`};
+function etyImp(){
+ const n=Object.keys(S.ety||{}).length;
+ app.innerHTML=`<h1>語源を追加</h1><p class="mu">1行に1語、「英単語 | 構成 | 解説 | 同じ語根の仲間」の形で貼り付けます（解説と仲間は省略可）。答え合わせの画面に表示されます。現在${n}語ぶんが登録されています。同じ単語は上書きされます。</p><textarea id="yt" placeholder="include | in-（中に）+ clude（閉じる） | 「中に閉じ込める」→含む | exclude, conclude, close"></textarea><p class="mu" id="ym"></p><button class="btn" id="yg">追加する</button><button class="btn sec" id="yb">ホームへ</button>`;
+ document.getElementById('yb').onclick=home;
+ document.getElementById('yg').onclick=()=>{S.ety=S.ety||{};let c=0;const m=document.getElementById('ym');document.getElementById('yt').value.split(/\r?\n/).forEach(l=>{const q=l.split('|').map(x=>x.trim());if(q.length<2||!q[0]||!q[1])return;S.ety[q[0].toLowerCase()]={a:q[1],b:q[2]||'',c:q[3]||''};c++});if(!c){m.textContent='読み取れる行がありません。「英単語 | 構成 | 解説 | 仲間」の形か確認してください。';return}save();m.textContent=c+'語ぶん追加しました。'}}
+const emoOf=w=>(S.emo||{})[w.e.toLowerCase()]||'';
+const emoHtml=w=>{const e=emoOf(w),q=w.e+' '+(w.j.split(/[；;（(，,]/)[0]||'');return (e?`<div class="emo">${esc(e)}</div>`:'')+`<a class="imglink" target="_blank" rel="noopener" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(q)}">🔍 画像で見る</a>`};
+function emoImp(){
+ const n=Object.keys(S.emo||{}).length;
+ app.innerHTML=`<h1>イメージを追加</h1><p class="mu">1行に1語、「英単語 | 絵文字」の形で貼り付けます。答え合わせの画面に、意味のイメージとして大きく表示されます。現在${n}語ぶんが登録されています。同じ単語は上書きされます。</p><textarea id="mt" placeholder="apple | 🍎"></textarea><p class="mu" id="mm"></p><button class="btn" id="mg">追加する</button><button class="btn sec" id="mb">ホームへ</button>`;
+ document.getElementById('mb').onclick=home;
+ document.getElementById('mg').onclick=()=>{S.emo=S.emo||{};let c=0;const m=document.getElementById('mm');document.getElementById('mt').value.split(/\r?\n/).forEach(l=>{const k=l.indexOf('|');if(k<1)return;const e=l.slice(0,k).trim().toLowerCase(),t=l.slice(k+1).trim();if(e&&t){S.emo[e]=t;c++}});if(!c){m.textContent='読み取れる行がありません。「英単語 | 絵文字」の形か確認してください。';return}save();m.textContent=c+'語ぶん追加しました。'}}
 function exImp(){
  const n=Object.keys(S.ex||{}).length;
  app.innerHTML=`<h1>例文を追加</h1><p class="mu">1行に1語、「英単語 | 用法: 例文 | 和訳」の形（和訳は省略可）で貼り付けます。答え合わせの画面に表示されます。現在${n}語ぶんが登録されています。同じ単語は上書きされます。</p><textarea id="xt" placeholder="tend | tend to do（〜しがちだ）: Students tend to forget..."></textarea><p class="mu" id="xm"></p><button class="btn" id="xg">追加する</button><button class="btn sec" id="xb">ホームへ</button>`;
@@ -217,7 +233,7 @@ async function rest(method,qs,body,extra){
  const r=await fetch(SB+'/rest/v1/app_state'+qs,{method,headers:Object.assign(sbH(t),extra||{}),body:body?JSON.stringify(body):undefined});
  if(!r.ok)throw new Error('HTTP '+r.status);
  return method==='GET'?r.json():null}
-const cloudParts=()=>({words:S.words,ex:{ex:S.ex||{},exj:S.exj||{}},prog:S.prog,cnt:S.cnt||{}});
+const cloudParts=()=>({words:S.words,ex:{ex:S.ex||{},exj:S.exj||{}},prog:S.prog,cnt:S.cnt||{},emo:S.emo||{},ety:S.ety||{}});
 function queuePush(){if(!A)return;clearTimeout(pushT);pushT=setTimeout(push,1500)}
 async function push(){
  if(!A)return;
@@ -238,6 +254,8 @@ async function pull(){
    else if(r.key==='ex'){S.ex=r.data.ex||{};S.exj=r.data.exj||{}}
    else if(r.key==='prog')S.prog=r.data;
    else if(r.key==='cnt')S.cnt=r.data;
+   else if(r.key==='emo')S.emo=r.data;
+   else if(r.key==='ety')S.ety=r.data;
    took=true});
   if(took){try{localStorage.setItem(K,JSON.stringify(S));localStorage.setItem(K+'_t',Date.now())}catch(e){}}
   const parts=cloudParts();
