@@ -12,8 +12,8 @@ jobs:
     steps:
       - name: Ping Supabase
         env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          SUPABASE_URL: https://zegvphchljcudfvvggxd.supabase.co
+          SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InplZ3ZwaGNobGpjdWRmdnZnZ3hkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyNTUwMDgsImV4cCI6MjExMTgzMTAwOH0.3YQcnKHypOjcxmCEt-z7bqFmXTgR6FTbsYdknisc7ss
 
         run: |
           set -euo pipefail
