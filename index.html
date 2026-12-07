@@ -262,24 +262,26 @@ async function pull(){
   rows.forEach(r=>{if(Date.parse(r.updated_at)>lt)last[r.key]=JSON.stringify(parts[r.key])});
   setSync('同期済み');return took
  }catch(e){setSync('同期エラー：通信を確認してください');return false}}
-function acct(msg){
+function acct(msg,mode){
  if(A){
   app.innerHTML=`<h1>アカウント</h1><p class="mu">${esc(A.email)} でログイン中です。単語・例文・進捗が、ログインした他の端末と同期されます。</p><p class="mu" id="sy">${esc(syncMsg)}</p><button class="btn" id="sn">今すぐ同期</button><button class="btn sec" id="so">ログアウト</button><button class="btn sec" id="hm">ホームへ</button>`;
   document.getElementById('sn').onclick=async()=>{setSync('同期中…');await pull();await push();home()};
   document.getElementById('so').onclick=()=>{signOut();acct()};
  }else{
-  app.innerHTML=`<h1>ログイン</h1><p class="mu">ログインすると、単語・例文・進捗を他の端末と同期できます。ログインしなくても、この端末の中だけで使えます。</p><input class="ti" id="em" type="email" placeholder="メールアドレス" autocomplete="email"><input class="ti" id="pw" type="password" placeholder="パスワード（8文字以上がおすすめ）" autocomplete="current-password"><p class="mu" id="ms">${esc(msg||'')}</p><button class="btn" id="li">ログイン</button><button class="btn sec" id="su">新規登録</button><button class="ghost" id="rs">確認メールを再送</button><button class="btn sec" id="hm">ホームへ</button>`;
+  const up=mode==='up';
+  app.innerHTML=`<h1>${up?'新規登録':'ログイン'}</h1><p class="mu">${up?'メールアドレスとパスワードを決めて登録すると、単語・例文・進捗を他の端末と同期できます。':'ログインすると、単語・例文・進捗を他の端末と同期できます。ログインしなくても、この端末の中だけで使えます。'}</p><input class="ti" id="em" type="email" placeholder="メールアドレス" autocomplete="email"><input class="ti" id="pw" type="password" placeholder="パスワード（8文字以上がおすすめ）" autocomplete="${up?'new-password':'current-password'}"><p class="mu" id="ms">${esc(msg||'')}</p>${up?'<button class="btn" id="su">新規登録</button><button class="ghost" id="rs">確認メールを再送</button><button class="ghost" id="sw" style="font-size:12px;padding:6px 10px;border:none;text-decoration:underline">ログインはこちら</button>':'<button class="btn" id="li">ログイン</button><button class="ghost" id="sw" style="font-size:12px;padding:6px 10px;border:none;text-decoration:underline">新規登録はこちら</button>'}<button class="btn sec" id="hm">ホームへ</button>`;
+  document.getElementById('sw').onclick=()=>acct('',up?'in':'up');
   const half=v=>v.replace(/[！-～]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/\u3000/g,' ');const cred=()=>({email:half(document.getElementById('em').value).trim(),password:document.getElementById('pw').value});
   const fail=e=>{document.getElementById('ms').textContent=e.message||'うまくいきませんでした'};
   const after=async()=>{await pull();await push();home()};
-  document.getElementById('li').onclick=async()=>{const bt=document.getElementById('li');if(bt.disabled)return;bt.disabled=true;try{setAuth(await sbAuth('token?grant_type=password',cred()));await after()}catch(e){fail(e)}finally{bt.disabled=false}};
-  document.getElementById('su').onclick=async()=>{const m=document.getElementById('ms'),bt=document.getElementById('su');if(bt.disabled)return;bt.disabled=true;m.textContent='登録しています…';try{const c=cred();if(!c.email||c.password.length<6){m.textContent='メールアドレスと、6文字以上のパスワードを入力してください。';return}
+  if(!up)document.getElementById('li').onclick=async()=>{const bt=document.getElementById('li');if(bt.disabled)return;bt.disabled=true;try{setAuth(await sbAuth('token?grant_type=password',cred()));await after()}catch(e){fail(e)}finally{bt.disabled=false}};
+  if(up){document.getElementById('su').onclick=async()=>{const m=document.getElementById('ms'),bt=document.getElementById('su');if(bt.disabled)return;bt.disabled=true;m.textContent='登録しています…';try{const c=cred();if(!c.email||c.password.length<6){m.textContent='メールアドレスと、6文字以上のパスワードを入力してください。';return}
   const rd=/^https?:/.test(location.protocol)?'?redirect_to='+encodeURIComponent(location.href.split('#')[0]):'';
   const j=await sbAuth('signup'+rd,c);
   if(j.access_token){setAuth(j);await after()}
   else if(j.identities&&j.identities.length===0)m.textContent=JP.user_already_exists;
   else m.textContent='確認メールを送りました。メール内のリンクを開くと、そのままログインできます。届かないときは迷惑メールフォルダを確認するか、「確認メールを再送」を押してください。'}catch(e){fail(e)}finally{bt.disabled=false}};
-  document.getElementById('rs').onclick=async()=>{const m=document.getElementById('ms'),c=cred();if(!c.email){m.textContent='メールアドレスを入力してください。';return}try{await sbAuth('resend',{type:'signup',email:c.email});m.textContent='確認メールを再送しました。'}catch(e){fail(e)}};
+  document.getElementById('rs').onclick=async()=>{const m=document.getElementById('ms'),c=cred();if(!c.email){m.textContent='メールアドレスを入力してください。';return}try{await sbAuth('resend',{type:'signup',email:c.email});m.textContent='確認メールを再送しました。'}catch(e){fail(e)}}}
  }
  document.getElementById('hm').onclick=home}
 async function fromHash(){const h=new URLSearchParams(location.hash.slice(1));
