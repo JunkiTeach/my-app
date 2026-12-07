@@ -30,7 +30,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 textarea{width:100%;min-height:200px;box-sizing:border-box;padding:12px;border:1px solid var(--ln);border-radius:12px;background:var(--card);color:var(--fg);font:14px/1.5 ui-monospace,Menlo,monospace}
 .ex .us{color:var(--fg);font-weight:700;margin-bottom:14px}.ex .en{color:var(--fg)}.ex .jp{margin-top:2px}
 .ex{margin-top:14px;padding-top:12px;border-top:1px solid var(--ln);text-align:left;font-size:15px;color:var(--mu);white-space:pre-line}
-.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0 14px}.tabs button{flex:1;padding:10px 4px;border:1px solid var(--ln);border-radius:10px;background:var(--card);font-size:13px;color:var(--mu)}.tabs button.on{background:var(--ac);color:var(--acf);border-color:var(--ac);font-weight:700}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:10px 0 14px}.tabs button{flex:1;padding:10px 4px;border:1px solid var(--ln);border-radius:10px;background:var(--card);font-size:12px;color:var(--mu)}.tabs button.on{background:var(--ac);color:var(--acf);border-color:var(--ac);font-weight:700}
 .rg{margin:10px 0;color:var(--mu);font-size:14px}.rg input{width:84px;padding:8px;border:1px solid var(--ln);border-radius:8px;background:var(--card);color:var(--fg);font:inherit}
 .stat{display:flex;justify-content:space-around;font-size:26px;font-weight:700;margin:12px 0}.stat small{display:block;font-size:12px;color:var(--mu);font-weight:400}
 .ti{display:block;width:100%;box-sizing:border-box;padding:12px;margin:8px 0;border:1px solid var(--ln);border-radius:10px;background:var(--card);color:var(--fg);font:inherit}
@@ -62,13 +62,14 @@ const DESC=['','全体を確認して、◯△✕に仕分けます。','1周目
 function home(){
  if(!S.words.length)return imp();
  let h=`<h1>コクタン</h1>${tabBar(0)}<p class="mu">全${S.words.length}語・${B}語ずつ5周</p>`;
+ {const dn=dueList().length;if(dn)h+=`<button class="btn" id="rvb">今日の復習 ${dn}語</button>`}
  for(let b=0;b<nb();b++){const p=S.prog[b];
   const st=!p?'未開始':p.r>5?'完了':`第${p.r}周${p.q?'（途中）':''}`;
   h+=`<button class="row" data-b="${b}"><span>${rng(b)}</span><em>${st}</em></button>`}
  h+=`<div style="margin-top:14px"><button class="ghost" id="lgb">勉強記録</button><button class="ghost" id="imp">単語を入れ替える</button><button class="ghost" id="exb">例文を追加する</button><button class="ghost" id="emb">イメージを追加</button><button class="ghost" id="etb">語源を追加</button><button class="ghost" id="acb">${A?'同期：ON':'ログイン／同期'}</button><button class="ghost" id="rst">進捗をリセット</button></div>`;
  app.innerHTML=h;
  app.querySelectorAll('.row').forEach(el=>el.onclick=()=>intro(+el.dataset.b));
- document.getElementById('lgb').onclick=logScreen;document.getElementById('imp').onclick=imp;document.getElementById('exb').onclick=exImp;document.getElementById('emb').onclick=emoImp;document.getElementById('etb').onclick=etyImp;document.getElementById('acb').onclick=()=>acct();bindTabs();
+ document.getElementById('lgb').onclick=logScreen;{const rb=document.getElementById('rvb');if(rb)rb.onclick=review}document.getElementById('imp').onclick=imp;document.getElementById('exb').onclick=exImp;document.getElementById('emb').onclick=emoImp;document.getElementById('etb').onclick=etyImp;document.getElementById('acb').onclick=()=>acct();bindTabs();
  const r=document.getElementById('rst');let armed=false;
  r.onclick=()=>{if(!armed){armed=true;r.textContent='もう一度タップで確定';return}S.prog={};save();home()}}
 
@@ -115,7 +116,7 @@ function reveal(i,mark,rec,e){const p=P(cb);
  const b=document.getElementById('b');if(b)b.onclick=()=>commit(i,'x');bindNav(()=>test())}
 
 function commit(i,mark){
- const p=P(cb);cnt(S.words[i],(p.m[i]||[])[p.r-1],-1);cnt(S.words[i],mark,1);logAns(mark);(p.m[i]=p.m[i]||[])[p.r-1]=mark;p.pos++;p.max=Math.max(p.max||0,p.pos);save();
+ const p=P(cb);cnt(S.words[i],(p.m[i]||[])[p.r-1],-1);cnt(S.words[i],mark,1);logAns(mark,S.words[i]);(p.m[i]=p.m[i]||[])[p.r-1]=mark;p.pos++;p.max=Math.max(p.max||0,p.pos);save();
  if(p.pos<p.q.length)test();else endRound()}
 
 function endRound(){
@@ -187,7 +188,15 @@ function exEnd(){
  app.innerHTML=`<h1>例文練習 おつかれさま</h1><div class="stat"><div>${t.length}<small>記録した問題</small></div><div>${avg.toFixed(1)}<small>平均（秒）</small></div></div><button class="btn" id="xr">もう一度</button><button class="btn sec" id="xh">ホームへ</button>`;
  document.getElementById('xr').onclick=exCfg;document.getElementById('xh').onclick=home}
 let lastT=0;const ymd=t=>new Date((t||Date.now())-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
-function logAns(m){if(!m)return;const L=S.log=S.log||{},e=L[ymd()]=L[ymd()]||{o:0,t:0,x:0,s:0},n=Date.now();e[m]=(e[m]||0)+1;e.s=(e.s||0)+((lastT&&n-lastT<60000)?Math.round((n-lastT)/1000):5);lastT=n}
+const INT=[0,1,3,7,14,30,60];
+function srsUp(w,m){if(!w||!m)return;const k=w.e.toLowerCase(),R=S.srs=S.srs||{},r=R[k]||{b:0};r.b=m==='o'?Math.min(6,(r.b||0)+1):m==='t'?Math.max(1,r.b||0):0;r.d=ymd(Date.now()+INT[r.b]*864e5);R[k]=r}
+function srsInit(){const R=S.srs=S.srs||{},C=S.cnt||{};S.words.forEach(w=>{const k=w.e.toLowerCase(),c=C[k];if(!R[k]&&c&&(c.o+c.t+c.x)>0)R[k]={b:c.x>=c.o?0:1,d:ymd()}})}
+function dueList(){srsInit();const td=ymd(),R=S.srs||{};return S.words.map((w,i)=>[i,R[w.e.toLowerCase()]]).filter(([i,r])=>r&&r.d<=td).sort((a,b)=>a[1].b-b[1].b||(a[1].d<b[1].d?-1:1)).map(x=>x[0])}
+function review(){const due=dueList(),R=S.srs||{},td=ymd(),tm=ymd(Date.now()+864e5);let nt=0,mast=0;Object.values(R).forEach(r=>{if(r.d===tm)nt++;if(r.b>=5)mast++});
+ const seen=Object.keys(R).length,n=Math.min(30,due.length);
+ app.innerHTML=`<h1>コクタン</h1>${tabBar(4)}<div class="card" style="text-align:left"><div style="font-size:13px;color:var(--mu)">今日の復習</div><div style="font-size:30px;font-weight:700">${due.length}<span style="font-size:15px;font-weight:400"> 語</span></div><div style="margin-top:8px;font-size:14px;color:var(--mu)">明日の予定 ${nt}語　定着（長期間覚えている） ${mast}語　学習済み ${seen}語</div></div><p class="mu">思い出せた語は、1日後→3日後→7日後→14日後…と間隔をあけて出題します。わからなかった語は、すぐ次の復習に戻ります。忘れかけた頃に復習するので、少ない回数で長く覚えられます。</p>${due.length?`<button class="btn" id="rvs">復習を始める（${n}語）</button>`:'<p class="mu">今日の復習はありません。5周学習やランダムで新しい語に進みましょう。</p>'}<button class="btn sec" id="rvh">ホームへ</button>`;
+ bindTabs();document.getElementById('rvh').onclick=home;const b=document.getElementById('rvs');if(b)b.onclick=()=>rndStart(shuffle(due.slice(0,30)))}
+function logAns(m,w){if(!m)return;srsUp(w,m);const L=S.log=S.log||{},e=L[ymd()]=L[ymd()]||{o:0,t:0,x:0,s:0},n=Date.now();e[m]=(e[m]||0)+1;e.s=(e.s||0)+((lastT&&n-lastT<60000)?Math.round((n-lastT)/1000):5);lastT=n}
 function logScreen(){const L=S.log||{};const days=[];for(let i=0;i<30;i++){const k=ymd(Date.now()-i*864e5);days.push([k,L[k]||{o:0,t:0,x:0,s:0}])}
  const tot=e=>(e.o||0)+(e.t||0)+(e.x||0),td=days[0][1];let streak=0;for(let i=days[0][1]&&tot(td)?0:1;i<30&&tot(days[i][1]);i++)streak++;
  const all=Object.values(L),sum=all.reduce((a,e)=>a+tot(e),0),nd=all.filter(e=>tot(e)>0).length,mx=Math.max(10,...days.slice(0,14).map(d=>tot(d[1])));
@@ -213,8 +222,8 @@ function weak(){
  app.querySelectorAll('.wk').forEach(r=>r.onclick=()=>r.classList.toggle('open'));
  const wt=document.getElementById('wt');if(wt)wt.onclick=()=>rndStart(shuffle(L.map(o=>o.i)));
  const wr=document.getElementById('wr');let armed=false;wr.onclick=()=>{if(!armed){armed=true;wr.textContent='もう一度タップで確定';return}S.cnt={};save();weak()}}
-function tabBar(a){return `<div class="tabs">${['5周学習','ランダム','例文練習','苦手'].map((t,i)=>`<button data-t="${i}" class="${i==a?'on':''}">${t}</button>`).join('')}</div>`}
-function bindTabs(){app.querySelectorAll('.tabs button').forEach(el=>el.onclick=()=>{const t=+el.dataset.t;t==0?home():t==2?exCfg():t==3?weak():rndCfg()})}
+function tabBar(a){return `<div class="tabs">${['5周学習','ランダム','例文練習','苦手','復習'].map((t,i)=>`<button data-t="${i}" class="${i==a?'on':''}">${t}</button>`).join('')}</div>`}
+function bindTabs(){app.querySelectorAll('.tabs button').forEach(el=>el.onclick=()=>{const t=+el.dataset.t;t==0?home():t==2?exCfg():t==3?weak():t==4?review():rndCfg()})}
 function rndCfg(cap,tab){cap=cap||1900;tab=tab||1;window.RC=cap;window.RT=tab;
  const nums=S.words.map((w,i)=>w.n||i+1),hi=Math.min(cap,Math.max(...nums));
  app.innerHTML=`<h1>コクタン</h1>${tabBar(tab)}<p class="mu">下の欄で出題範囲を自由に選べます（例：1〜40、400〜500）。5周の進捗には影響しません。</p><div class="rg">出題範囲：No.<input id="ra" type="number" value="1"> 〜 <input id="rb" type="number" value="${hi}"></div><div class="rg">問題数：<input id="rc" type="number" value="50"> 問</div><p class="mu" id="rm"></p><button class="btn" id="rgo">始める</button><button class="btn sec" id="rh">ホームへ</button>`;
@@ -255,7 +264,7 @@ async function rest(method,qs,body,extra){
  const r=await fetch(SB+'/rest/v1/app_state'+qs,{method,headers:Object.assign(sbH(t),extra||{}),body:body?JSON.stringify(body):undefined});
  if(!r.ok)throw new Error('HTTP '+r.status);
  return method==='GET'?r.json():null}
-const cloudParts=()=>({words:S.words,ex:{ex:S.ex||{},exj:S.exj||{}},prog:S.prog,cnt:S.cnt||{},emo:S.emo||{},ety:S.ety||{},svg:S.svg||{},log:S.log||{}});
+const cloudParts=()=>({words:S.words,ex:{ex:S.ex||{},exj:S.exj||{}},prog:S.prog,cnt:S.cnt||{},emo:S.emo||{},ety:S.ety||{},svg:S.svg||{},log:S.log||{},srs:S.srs||{}});
 function queuePush(){if(!A)return;clearTimeout(pushT);pushT=setTimeout(push,1500)}
 async function push(){
  if(!A)return;
@@ -280,6 +289,7 @@ async function pull(){
    else if(r.key==='ety')S.ety=r.data;
    else if(r.key==='svg')S.svg=r.data;
    else if(r.key==='log')S.log=r.data;
+   else if(r.key==='srs')S.srs=r.data;
    took=true});
   if(took){try{localStorage.setItem(K,JSON.stringify(S));localStorage.setItem(K+'_t',Date.now())}catch(e){}}
   const parts=cloudParts();
