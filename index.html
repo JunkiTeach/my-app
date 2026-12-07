@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d4ed8"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0AgMAAABAo+6hAAAADFBMVEX////S3PdMc+AdTtjQjRWIAAACTUlEQVR42u2YvY7TQBSFz5isg5QCGiiWws0WdHmFPIKFFJDwFvQp2DfAjxCtQr8F0FBASxU/wtaIEgGKKCgisXGycyg8tsfxeDymgGamcax8c+fO/TljWxADRgBPe9rTnva0pz3taU//Z5rv5iJMMgvOeuQxACBk59Dp0uijTtrk97dsyC55MSgmXwbRvwfRclh20kF05kQ//5AvAeCXQy6zhOQOACKHXH4mSaaOdDGuAdxzzvzZX9b3Zi4eHtVva7Wb0pMdAEAsrH5X9LJtz0xHlekm3fb7oK7fnXd5H8CVE/0TQNxVKy2/UwBrUpoIcfxWl48BIQF5p6K7Pdk/AxAC2AM4XW9iiyeqCyIVyDUpl93xLmixJrkFApKUsx49OZ0VVwEA4pM93uJN4za00zxvB8OSy1LZ3Gi+6FI4Y538ADACcJm40Hml/uHHfpppYRvYP7mwVVWR6il5q/4/sSrEDqrTSnORLZfhteqf1NRDrfreAhgrFaqqprNO7irbj0tzmc22RFF9UtUWpjaFKGl+bW8TBiFVNFcFPemjRfHr7cyJDkqvVipAXT0PBkBwq92Mb1yfOETaU1XNxeJaGJt0nlUHsdAnjIz0/rw65EeA7NHBLRYqOZiQh7BUmLExgtv6dI3IAxI1d9JFoy6NA/D0vVy50K/IOhJRDy2o01O7DuLkOOTGmOhrH/SFrLavulTTZDukbntK+y5f6rTexDotVa8kqhW0qcZu2MxnmFdPAfnrGA8WjUYR/rumpz3taU972tOe9rSnPf3P6D/KZv8uXGQ7egAAAABJRU5ErkJggg=="><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="3秒テスト">
 <title>ターゲット1900 3秒テスト</title>
 <style>
 :root{--bg:#eef2f6;--fg:#14202e;--mu:#5f6e7e;--card:#fff;--ln:#d3dce6;--ac:#1d4ed8;--acf:#fff;--ok:#12805c;--tri:#b7790a;--ng:#c8372d;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -297,4 +298,5 @@ home();
  if(f===true){await pull();await push();home();return}
  if(A){const t=await pull();if(!t)return;const on=app.querySelector('.tabs .on');if((on&&on.dataset.t==='0')||app.querySelector('#ta'))home()}
 })();
-</script></body></html>
+</script><script>if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(function(){});</script>
+</body></html>
