@@ -73,11 +73,17 @@ function home(){
  r.onclick=()=>{if(!armed){armed=true;r.textContent='もう一度タップで確定';return}S.prog={};save();home()}}
 
 function imp(){
- app.innerHTML=`<h1>単語を入れる</h1><p class="mu">1行に1語、「英単語 タブまたはカンマ 意味」の形で貼り付けます。先頭に番号がついた3列（No.・英単語・意味）もそのまま使えます。範囲を指定すると、その番号の単語だけを読み込みます。</p><textarea id="ta" placeholder="abandon,捨てる&#10;ability,能力"></textarea><div class="rg">使う範囲：No.<input id="r1" type="number" min="1" placeholder="最初"> 〜 <input id="r2" type="number" min="1" placeholder="最後"></div><p class="mu" id="msg"></p><button class="btn" id="go">読み込む</button>${S.words.length?'<button class="btn sec" id="bk">キャンセル</button>':''}<button class="ghost" id="smp">サンプル10語で試す</button>`;
+ app.innerHTML=`<h1>単語を入れる</h1><p class="mu">1行に1語、「英単語 タブまたはカンマ 意味」の形で貼り付けます。先頭に番号がついた3列（No.・英単語・意味）もそのまま使えます。<b>例文（英単語 | 用法: 例文 | 訳）や語源（英単語 | 構成 | 解説 | 仲間）の行を同じ欄に混ぜて貼っても、自動で振り分けて読み込みます。</b>範囲の指定は単語にだけ使われます。</p><textarea id="ta" placeholder="abandon,捨てる&#10;ability,能力"></textarea><div class="rg">使う範囲：No.<input id="r1" type="number" min="1" placeholder="最初"> 〜 <input id="r2" type="number" min="1" placeholder="最後"></div><p class="mu" id="msg"></p><button class="btn" id="go">読み込む</button>${S.words.length?'<button class="btn sec" id="bk">キャンセル</button>':''}<button class="ghost" id="smp">サンプル10語で試す</button>`;
  const ta=document.getElementById('ta'),msg=document.getElementById('msg'),r1=document.getElementById('r1'),r2=document.getElementById('r2');
  const parse=txt=>txt.split(/\r?\n/).map(l=>l.match(/^\s*(?:(\d+)\s*[\t,|]\s*(?=[^\t,|]+[\t,|]))?([^\t,|]+?)\s*[\t,|]\s*(.+?)\s*$/)).filter(Boolean).map(m=>({n:m[1]?+m[1]:0,e:m[2],j:m[3]}));
- document.getElementById('go').onclick=()=>{let w=parse(ta.value);const a=+r1.value||0,b=+r2.value||1e9;if(r1.value||r2.value)w=w.filter((x,i)=>{const k=x.n||i+1;return k>=a&&k<=b});const seen=new Set();w=w.filter(x=>{const k=x.e.toLowerCase();if(seen.has(k))return false;seen.add(k);return true});if(!w.length){msg.textContent='読み取れる行がありません。「単語,意味」の形になっているか確認してください。';return}
-  S={words:w,prog:{},ex:S.ex||{},exj:S.exj||{},cnt:S.cnt||{},emo:S.emo||{},ety:S.ety||{}};save();home()};
+ document.getElementById('go').onclick=()=>{const L=ta.value.split(/\r?\n/).filter(l=>l.trim());const wl=[],xl=[],tl=[];L.forEach(l=>{const c=(l.match(/\|/g)||[]).length;if(l.includes('\t')||c<2)wl.push(l);else if(c>=3)tl.push(l);else xl.push(l)});
+  let w=parse(wl.join('\n'));const a=+r1.value||0,b=+r2.value||1e9;if(r1.value||r2.value)w=w.filter((x,i)=>{const k=x.n||i+1;return k>=a&&k<=b});const seen=new Set();w=w.filter(x=>{const k=x.e.toLowerCase();if(seen.has(k))return false;seen.add(k);return true});
+  if(!w.length&&!xl.length&&!tl.length){msg.textContent='読み取れる行がありません。「単語,意味」の形になっているか確認してください。';return}
+  let nx=0,nt=0;const ex={...(S.ex||{})},exj={...(S.exj||{})},ety={...(S.ety||{})};
+  xl.forEach(l=>{const p=l.split('|');if(p.length<2)return;const e=p[0].trim().toLowerCase();const t=p[1].trim();if(!e||!t)return;ex[e]=t;exj[e]=p.slice(2).join('|').trim();nx++});
+  tl.forEach(l=>{const q=l.split('|').map(x=>x.trim());if(q.length<2||!q[0])return;ety[q[0].toLowerCase()]={a:q[1],b:q[2]||'',c:q[3]||''};nt++});
+  if(w.length)S={words:w,prog:{},ex,exj,cnt:S.cnt||{},emo:S.emo||{},ety};else S={...S,ex,exj,ety};
+  save();alert((w.length?'単語 '+w.length+'語、':'')+'例文 '+nx+'件、語源 '+nt+'件を読み込みました');home()};
  document.getElementById('smp').onclick=()=>{ta.value='apple,りんご\nbook,本\ncity,都市\ndream,夢\nearth,地球\nfriend,友達\ngreen,緑の\nhouse,家\nisland,島\njourney,旅'};
  const bk=document.getElementById('bk');if(bk)bk.onclick=home}
 
