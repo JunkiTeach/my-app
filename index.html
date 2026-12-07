@@ -36,7 +36,7 @@ textarea{width:100%;min-height:200px;box-sizing:border-box;padding:12px;border:1
 .ti{display:block;width:100%;box-sizing:border-box;padding:12px;margin:8px 0;border:1px solid var(--ln);border-radius:10px;background:var(--card);color:var(--fg);font:inherit}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chip{padding:6px 12px;border:1px solid var(--ln);border-radius:16px;background:var(--card);font-size:13px;color:var(--mu)}.chip.on{background:var(--ac);color:var(--acf);border-color:var(--ac)}
 .wk{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:10px 14px;margin:0 0 8px}.wh{display:flex;justify-content:space-between;align-items:center;gap:8px}.cts{display:flex;gap:8px;font-size:14px;font-weight:700;white-space:nowrap}.cts i{font-style:normal}.cts .o{font-weight:400;opacity:.7}.wm{color:var(--mu);font-size:14px;margin-top:4px}.wm.hid{display:none}.wk.open .wm.hid{display:block}
-.emo{font-size:46px;line-height:1.2;margin-top:12px}.imglink{display:inline-block;margin-top:10px;font-size:14px;color:var(--ac);text-decoration:none;border:1px solid var(--ln);border-radius:16px;padding:6px 14px}
+.svgi{width:120px;height:120px;margin-top:12px;border-radius:12px;display:block}.emo{font-size:46px;line-height:1.2;margin-top:12px}.imglink{display:inline-block;margin-top:10px;font-size:14px;color:var(--ac);text-decoration:none;border:1px solid var(--ln);border-radius:16px;padding:6px 14px}
 .ety{margin-top:12px;padding-top:10px;border-top:1px dashed var(--ln);text-align:left;font-size:14px;color:var(--mu)}.ety b{color:var(--fg)}
 </style></head><body><div id="app"></div>
 <script>
@@ -73,17 +73,18 @@ function home(){
  r.onclick=()=>{if(!armed){armed=true;r.textContent='もう一度タップで確定';return}S.prog={};save();home()}}
 
 function imp(){
- app.innerHTML=`<h1>単語を入れる</h1><p class="mu">1行に1語、「英単語 タブまたはカンマ 意味」の形で貼り付けます。先頭に番号がついた3列（No.・英単語・意味）もそのまま使えます。<b>例文（英単語 | 用法: 例文 | 訳）や語源（英単語 | 構成 | 解説 | 仲間）の行を同じ欄に混ぜて貼っても、自動で振り分けて読み込みます。</b>範囲の指定は単語にだけ使われます。</p><textarea id="ta" placeholder="abandon,捨てる&#10;ability,能力"></textarea><div class="rg">使う範囲：No.<input id="r1" type="number" min="1" placeholder="最初"> 〜 <input id="r2" type="number" min="1" placeholder="最後"></div><p class="mu" id="msg"></p><button class="btn" id="go">読み込む</button>${S.words.length?'<button class="btn sec" id="bk">キャンセル</button>':''}<button class="ghost" id="smp">サンプル10語で試す</button>`;
+ app.innerHTML=`<h1>単語を入れる</h1><p class="mu">1行に1語、「英単語 タブまたはカンマ 意味」の形で貼り付けます。先頭に番号がついた3列（No.・英単語・意味）もそのまま使えます。<b>例文（英単語 | 用法: 例文 | 訳）や語源（英単語 | 構成 | 解説 | 仲間）の行を同じ欄に混ぜて貼っても、自動で振り分けて読み込みます。</b>イラスト（英単語 | &lt;svg…&gt;）の行も混ぜて貼れます。範囲の指定は単語にだけ使われます。</p><textarea id="ta" placeholder="abandon,捨てる&#10;ability,能力"></textarea><div class="rg">使う範囲：No.<input id="r1" type="number" min="1" placeholder="最初"> 〜 <input id="r2" type="number" min="1" placeholder="最後"></div><p class="mu" id="msg"></p><button class="btn" id="go">読み込む</button>${S.words.length?'<button class="btn sec" id="bk">キャンセル</button>':''}<button class="ghost" id="smp">サンプル10語で試す</button>`;
  const ta=document.getElementById('ta'),msg=document.getElementById('msg'),r1=document.getElementById('r1'),r2=document.getElementById('r2');
  const parse=txt=>txt.split(/\r?\n/).map(l=>l.match(/^\s*(?:(\d+)\s*[\t,|]\s*(?=[^\t,|]+[\t,|]))?([^\t,|]+?)\s*[\t,|]\s*(.+?)\s*$/)).filter(Boolean).map(m=>({n:m[1]?+m[1]:0,e:m[2],j:m[3]}));
- document.getElementById('go').onclick=()=>{const L=ta.value.split(/\r?\n/).filter(l=>l.trim());const wl=[],xl=[],tl=[];L.forEach(l=>{const c=(l.match(/\|/g)||[]).length;if(l.includes('\t')||c<2)wl.push(l);else if(c>=3)tl.push(l);else xl.push(l)});
+ document.getElementById('go').onclick=()=>{const L=ta.value.split(/\r?\n/).filter(l=>l.trim());const wl=[],xl=[],tl=[],vl=[];L.forEach(l=>{if(l.includes('<svg')&&l.includes('|')){vl.push(l);return}const c=(l.match(/\|/g)||[]).length;if(l.includes('\t')||c<2)wl.push(l);else if(c>=3)tl.push(l);else xl.push(l)});
   let w=parse(wl.join('\n'));const a=+r1.value||0,b=+r2.value||1e9;if(r1.value||r2.value)w=w.filter((x,i)=>{const k=x.n||i+1;return k>=a&&k<=b});const seen=new Set();w=w.filter(x=>{const k=x.e.toLowerCase();if(seen.has(k))return false;seen.add(k);return true});
-  if(!w.length&&!xl.length&&!tl.length){msg.textContent='読み取れる行がありません。「単語,意味」の形になっているか確認してください。';return}
-  let nx=0,nt=0;const ex={...(S.ex||{})},exj={...(S.exj||{})},ety={...(S.ety||{})};
+  if(!w.length&&!xl.length&&!tl.length&&!vl.length){msg.textContent='読み取れる行がありません。「単語,意味」の形になっているか確認してください。';return}
+  let nx=0,nt=0,nv=0;const ex={...(S.ex||{})},exj={...(S.exj||{})},ety={...(S.ety||{})},svg={...(S.svg||{})};
+  vl.forEach(l=>{const k=l.indexOf('|');const e=l.slice(0,k).trim().toLowerCase(),v=l.slice(k+1).trim();if(e&&/^<svg[\s>]/.test(v)&&!/<script|onload|onerror|foreignObject/i.test(v)){svg[e]=v;nv++}});
   xl.forEach(l=>{const p=l.split('|');if(p.length<2)return;const e=p[0].trim().toLowerCase();const t=p[1].trim();if(!e||!t)return;ex[e]=t;exj[e]=p.slice(2).join('|').trim();nx++});
   tl.forEach(l=>{const q=l.split('|').map(x=>x.trim());if(q.length<2||!q[0])return;ety[q[0].toLowerCase()]={a:q[1],b:q[2]||'',c:q[3]||''};nt++});
-  if(w.length)S={words:w,prog:{},ex,exj,cnt:S.cnt||{},emo:S.emo||{},ety};else S={...S,ex,exj,ety};
-  save();alert((w.length?'単語 '+w.length+'語、':'')+'例文 '+nx+'件、語源 '+nt+'件を読み込みました');home()};
+  if(w.length)S={words:w,prog:{},ex,exj,cnt:S.cnt||{},emo:S.emo||{},ety,svg};else S={...S,ex,exj,ety,svg};
+  save();alert((w.length?'単語 '+w.length+'語、':'')+'例文 '+nx+'件、語源 '+nt+'件、イラスト '+nv+'件を読み込みました');home()};
  document.getElementById('smp').onclick=()=>{ta.value='apple,りんご\nbook,本\ncity,都市\ndream,夢\nearth,地球\nfriend,友達\ngreen,緑の\nhouse,家\nisland,島\njourney,旅'};
  const bk=document.getElementById('bk');if(bk)bk.onclick=home}
 
@@ -149,7 +150,7 @@ function etyImp(){
  document.getElementById('yb').onclick=home;
  document.getElementById('yg').onclick=()=>{S.ety=S.ety||{};let c=0;const m=document.getElementById('ym');document.getElementById('yt').value.split(/\r?\n/).forEach(l=>{const q=l.split('|').map(x=>x.trim());if(q.length<2||!q[0]||!q[1])return;S.ety[q[0].toLowerCase()]={a:q[1],b:q[2]||'',c:q[3]||''};c++});if(!c){m.textContent='読み取れる行がありません。「英単語 | 構成 | 解説 | 仲間」の形か確認してください。';return}save();m.textContent=c+'語ぶん追加しました。'}}
 const emoOf=w=>(S.emo||{})[w.e.toLowerCase()]||'';
-const emoHtml=w=>{const e=emoOf(w),q=w.e+' '+(w.j.split(/[；;（(，,]/)[0]||'');return (e?`<div class="emo">${esc(e)}</div>`:'')+`<a class="imglink" target="_blank" rel="noopener" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(q)}">🔍 画像で見る</a>`};
+const emoHtml=w=>{const e=emoOf(w),q=w.e+' '+(w.j.split(/[；;（(，,]/)[0]||'');const sv=(S.svg||{})[w.e.toLowerCase()];return (sv?`<img class="svgi" alt="" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(sv)}">`:'')+(e?`<div class="emo">${esc(e)}</div>`:'')+`<a class="imglink" target="_blank" rel="noopener" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(q)}">🔍 画像で見る</a>`};
 function emoImp(){
  const n=Object.keys(S.emo||{}).length;
  app.innerHTML=`<h1>イメージを追加</h1><p class="mu">1行に1語、「英単語 | 絵文字」の形で貼り付けます。答え合わせの画面に、意味のイメージとして大きく表示されます。現在${n}語ぶんが登録されています。同じ単語は上書きされます。</p><textarea id="mt" placeholder="apple | 🍎"></textarea><p class="mu" id="mm"></p><button class="btn" id="mg">追加する</button><button class="btn sec" id="mb">ホームへ</button>`;
@@ -240,7 +241,7 @@ async function rest(method,qs,body,extra){
  const r=await fetch(SB+'/rest/v1/app_state'+qs,{method,headers:Object.assign(sbH(t),extra||{}),body:body?JSON.stringify(body):undefined});
  if(!r.ok)throw new Error('HTTP '+r.status);
  return method==='GET'?r.json():null}
-const cloudParts=()=>({words:S.words,ex:{ex:S.ex||{},exj:S.exj||{}},prog:S.prog,cnt:S.cnt||{},emo:S.emo||{},ety:S.ety||{}});
+const cloudParts=()=>({words:S.words,ex:{ex:S.ex||{},exj:S.exj||{}},prog:S.prog,cnt:S.cnt||{},emo:S.emo||{},ety:S.ety||{},svg:S.svg||{}});
 function queuePush(){if(!A)return;clearTimeout(pushT);pushT=setTimeout(push,1500)}
 async function push(){
  if(!A)return;
@@ -263,6 +264,7 @@ async function pull(){
    else if(r.key==='cnt')S.cnt=r.data;
    else if(r.key==='emo')S.emo=r.data;
    else if(r.key==='ety')S.ety=r.data;
+   else if(r.key==='svg')S.svg=r.data;
    took=true});
   if(took){try{localStorage.setItem(K,JSON.stringify(S));localStorage.setItem(K+'_t',Date.now())}catch(e){}}
   const parts=cloudParts();
