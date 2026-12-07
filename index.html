@@ -65,10 +65,10 @@ function home(){
  for(let b=0;b<nb();b++){const p=S.prog[b];
   const st=!p?'未開始':p.r>5?'完了':`第${p.r}周${p.q?'（途中）':''}`;
   h+=`<button class="row" data-b="${b}"><span>${rng(b)}</span><em>${st}</em></button>`}
- h+=`<div style="margin-top:14px"><button class="ghost" id="imp">単語を入れ替える</button><button class="ghost" id="exb">例文を追加する</button><button class="ghost" id="emb">イメージを追加</button><button class="ghost" id="etb">語源を追加</button><button class="ghost" id="acb">${A?'同期：ON':'ログイン／同期'}</button><button class="ghost" id="rst">進捗をリセット</button></div>`;
+ h+=`<div style="margin-top:14px"><button class="ghost" id="lgb">勉強記録</button><button class="ghost" id="imp">単語を入れ替える</button><button class="ghost" id="exb">例文を追加する</button><button class="ghost" id="emb">イメージを追加</button><button class="ghost" id="etb">語源を追加</button><button class="ghost" id="acb">${A?'同期：ON':'ログイン／同期'}</button><button class="ghost" id="rst">進捗をリセット</button></div>`;
  app.innerHTML=h;
  app.querySelectorAll('.row').forEach(el=>el.onclick=()=>intro(+el.dataset.b));
- document.getElementById('imp').onclick=imp;document.getElementById('exb').onclick=exImp;document.getElementById('emb').onclick=emoImp;document.getElementById('etb').onclick=etyImp;document.getElementById('acb').onclick=()=>acct();bindTabs();
+ document.getElementById('lgb').onclick=logScreen;document.getElementById('imp').onclick=imp;document.getElementById('exb').onclick=exImp;document.getElementById('emb').onclick=emoImp;document.getElementById('etb').onclick=etyImp;document.getElementById('acb').onclick=()=>acct();bindTabs();
  const r=document.getElementById('rst');let armed=false;
  r.onclick=()=>{if(!armed){armed=true;r.textContent='もう一度タップで確定';return}S.prog={};save();home()}}
 
@@ -115,7 +115,7 @@ function reveal(i,mark,rec,e){const p=P(cb);
  const b=document.getElementById('b');if(b)b.onclick=()=>commit(i,'x');bindNav(()=>test())}
 
 function commit(i,mark){
- const p=P(cb);cnt(S.words[i],(p.m[i]||[])[p.r-1],-1);cnt(S.words[i],mark,1);(p.m[i]=p.m[i]||[])[p.r-1]=mark;p.pos++;p.max=Math.max(p.max||0,p.pos);save();
+ const p=P(cb);cnt(S.words[i],(p.m[i]||[])[p.r-1],-1);cnt(S.words[i],mark,1);logAns(mark);(p.m[i]=p.m[i]||[])[p.r-1]=mark;p.pos++;p.max=Math.max(p.max||0,p.pos);save();
  if(p.pos<p.q.length)test();else endRound()}
 
 function endRound(){
@@ -186,6 +186,20 @@ function exEnd(){
  const t=XS.t.filter(x=>x!=null),avg=t.length?t.reduce((a,b)=>a+b,0)/t.length:0;
  app.innerHTML=`<h1>例文練習 おつかれさま</h1><div class="stat"><div>${t.length}<small>記録した問題</small></div><div>${avg.toFixed(1)}<small>平均（秒）</small></div></div><button class="btn" id="xr">もう一度</button><button class="btn sec" id="xh">ホームへ</button>`;
  document.getElementById('xr').onclick=exCfg;document.getElementById('xh').onclick=home}
+let lastT=0;const ymd=t=>new Date((t||Date.now())-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
+function logAns(m){if(!m)return;const L=S.log=S.log||{},e=L[ymd()]=L[ymd()]||{o:0,t:0,x:0,s:0},n=Date.now();e[m]=(e[m]||0)+1;e.s=(e.s||0)+((lastT&&n-lastT<60000)?Math.round((n-lastT)/1000):5);lastT=n}
+function logScreen(){const L=S.log||{};const days=[];for(let i=0;i<30;i++){const k=ymd(Date.now()-i*864e5);days.push([k,L[k]||{o:0,t:0,x:0,s:0}])}
+ const tot=e=>(e.o||0)+(e.t||0)+(e.x||0),td=days[0][1];let streak=0;for(let i=days[0][1]&&tot(td)?0:1;i<30&&tot(days[i][1]);i++)streak++;
+ const all=Object.values(L),sum=all.reduce((a,e)=>a+tot(e),0),nd=all.filter(e=>tot(e)>0).length,mx=Math.max(10,...days.slice(0,14).map(d=>tot(d[1])));
+ const fm=s=>s>=3600?Math.floor(s/3600)+'時間'+Math.round(s%3600/60)+'分':Math.max(0,Math.round(s/60))+'分';
+ const rate=e=>tot(e)?Math.round(100*(e.o||0)/tot(e))+'%':'-';
+ let h=`<div class="top"><button class="nv hm" id="lgh">ホーム</button><span class="ct">勉強記録</span><span></span></div><div class="card" style="text-align:left"><div style="font-size:13px;color:var(--mu)">今日</div><div style="font-size:26px;font-weight:700">${tot(td)}語 <span style="font-size:14px;font-weight:400">◯率 ${rate(td)}・${fm(td.s||0)}</span></div><div style="margin-top:8px;font-size:14px">連続 <b>${streak}</b> 日　累計 <b>${sum}</b> 語（<b>${nd}</b> 日）</div></div>`;
+ h+=`<p class="mu" style="margin:14px 0 4px">直近14日（1日に答えた語数）</p><div style="display:flex;align-items:flex-end;gap:4px;height:110px;border-bottom:1px solid var(--ln)">`;
+ days.slice(0,14).reverse().forEach(([k,e])=>{const n=tot(e);h+=`<div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%"><span style="font-size:10px;color:var(--mu)">${n||''}</span><div style="width:100%;background:var(--ac);opacity:${n?1:.15};border-radius:4px 4px 0 0;height:${n?Math.max(4,Math.round(90*n/mx)):2}px"></div></div>`});
+ h+=`</div><div style="display:flex;gap:4px;font-size:10px;color:var(--mu)">`;days.slice(0,14).reverse().forEach(([k])=>h+=`<span style="flex:1;text-align:center">${+k.slice(8)}</span>`);h+=`</div><p class="mu" style="margin:14px 0 4px">日ごとの記録</p>`;
+ const rows=days.filter(d=>tot(d[1]));if(!rows.length)h+=`<p class="mu">まだ記録がありません。学習すると、ここに残ります。</p>`;
+ rows.forEach(([k,e])=>h+=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;margin-top:6px;border:1px solid var(--ln);border-radius:12px;background:#fff;font-size:14px"><b>${k.slice(5).replace('-','/')}</b><span style="text-align:right;font-size:13px">${tot(e)}語　◯${e.o||0} △${e.t||0} ✕${e.x||0}<br><span style="color:var(--mu)">${fm(e.s||0)}</span></span></div>`);
+ app.innerHTML=h;document.getElementById('lgh').onclick=home}
 function cnt(w,m,d){if(!m||!w)return;const k=w.e.toLowerCase(),c=(S.cnt=S.cnt||{})[k]=S.cnt[k]||{o:0,t:0,x:0};c[m]=Math.max(0,c[m]+d)}
 let WK={f:'a',s:'x',h:''};
 function weak(){
@@ -241,7 +255,7 @@ async function rest(method,qs,body,extra){
  const r=await fetch(SB+'/rest/v1/app_state'+qs,{method,headers:Object.assign(sbH(t),extra||{}),body:body?JSON.stringify(body):undefined});
  if(!r.ok)throw new Error('HTTP '+r.status);
  return method==='GET'?r.json():null}
-const cloudParts=()=>({words:S.words,ex:{ex:S.ex||{},exj:S.exj||{}},prog:S.prog,cnt:S.cnt||{},emo:S.emo||{},ety:S.ety||{},svg:S.svg||{}});
+const cloudParts=()=>({words:S.words,ex:{ex:S.ex||{},exj:S.exj||{}},prog:S.prog,cnt:S.cnt||{},emo:S.emo||{},ety:S.ety||{},svg:S.svg||{},log:S.log||{}});
 function queuePush(){if(!A)return;clearTimeout(pushT);pushT=setTimeout(push,1500)}
 async function push(){
  if(!A)return;
@@ -265,6 +279,7 @@ async function pull(){
    else if(r.key==='emo')S.emo=r.data;
    else if(r.key==='ety')S.ety=r.data;
    else if(r.key==='svg')S.svg=r.data;
+   else if(r.key==='log')S.log=r.data;
    took=true});
   if(took){try{localStorage.setItem(K,JSON.stringify(S));localStorage.setItem(K+'_t',Date.now())}catch(e){}}
   const parts=cloudParts();
