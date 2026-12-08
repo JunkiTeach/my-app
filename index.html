@@ -38,6 +38,7 @@ textarea{width:100%;min-height:200px;box-sizing:border-box;padding:12px;border:1
 .wk{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:10px 14px;margin:0 0 8px}.wh{display:flex;justify-content:space-between;align-items:center;gap:8px}.cts{display:flex;gap:8px;font-size:14px;font-weight:700;white-space:nowrap}.cts i{font-style:normal}.cts .o{font-weight:400;opacity:.7}.wm{color:var(--mu);font-size:14px;margin-top:4px}.wm.hid{display:none}.wk.open .wm.hid{display:block}
 .svgi{width:120px;height:120px;margin-top:12px;border-radius:12px;display:block}.emo{font-size:46px;line-height:1.2;margin-top:12px}.imglink{display:inline-block;margin-top:10px;font-size:14px;color:var(--ac);text-decoration:none;border:1px solid var(--ln);border-radius:16px;padding:6px 14px}
 .ety{margin-top:12px;padding-top:10px;border-top:1px dashed var(--ln);text-align:left;font-size:14px;color:var(--mu)}.ety b{color:var(--fg)}
+.ipr{display:flex;align-items:center;justify-content:center;gap:8px;margin:2px 0 6px}.ipa{font-size:17px;color:var(--mu);font-family:'Segoe UI','Noto Sans',sans-serif}.spk{border:1px solid var(--ln);background:var(--card);border-radius:999px;padding:3px 10px;font-size:15px;line-height:1.3;cursor:pointer}.wl{display:flex;align-items:center;gap:8px;padding:9px 6px;border-bottom:1px solid var(--ln)}.wl .no{width:38px;font-size:11px;color:var(--mu)}.wl .we{flex:1;min-width:0}.wl .we b{font-size:16px}.wl .we small{display:block;font-size:12px;color:var(--mu)}
 </style></head><body><div id="app"></div>
 <script>
 const K='tango3_v1',B=100,SYM={o:'◯',t:'△',x:'✕'};
@@ -101,7 +102,7 @@ function homeSearch(){
   let R=/^\d+$/.test(v)?L.filter(o=>String(o.n)===v):[...L.filter(o=>e(o.w)===v),...L.filter(o=>e(o.w)!==v&&e(o.w).startsWith(v)),...L.filter(o=>!e(o.w).startsWith(v)&&(e(o.w).includes(v)||o.w.j.toLowerCase().includes(v)))];
   const t=R.length;R=R.slice(0,40);
   r.innerHTML=`<p class="mu">${t}件${t>40?'（先頭40件を表示）':''}</p>`+R.map((o,k)=>`<div class="wk" data-k="${k}"><div class="wh"><b>No.${o.n}　${esc(o.w.e)}</b><span style="color:var(--mu);font-size:13px;text-align:right">${esc(String(o.w.j).split(/[；;]/)[0])}</span></div><div class="sd" style="display:none;margin-top:8px"></div></div>`).join('');
-  r.querySelectorAll('.wk').forEach(el=>el.onclick=()=>{const d=el.querySelector('.sd'),o=R[+el.dataset.k];if(d.style.display==='none'){if(!d.innerHTML)d.innerHTML=`<div class="mean" style="font-size:16px">${esc(o.w.j)}</div>${emoHtml(o.w)}${exHtml(o.w)}${etyHtml(o.w)}`;d.style.display=''}else d.style.display='none'})}}
+  r.querySelectorAll('.wk').forEach(el=>el.onclick=()=>{const d=el.querySelector('.sd'),o=R[+el.dataset.k];if(d.style.display==='none'){if(!d.innerHTML)d.innerHTML=`${ipaTag(o.w)}<div class="mean" style="font-size:16px">${esc(o.w.j)}</div>${emoHtml(o.w)}${exHtml(o.w)}${etyHtml(o.w)}`;ipaLoad();d.style.display=''}else d.style.display='none'})}}
 function intro(b){
  cb=b;const p=P(b);
  if(p.q&&p.pos<p.q.length)return test();
@@ -120,9 +121,9 @@ function test(){
 
 function reveal(i,mark,rec,e){const p=P(cb);
  clearInterval(tm);const w=S.words[i];
- app.innerHTML=`${navBar(cb==='rnd'?'ランダム':'第'+p.r+'周',p.pos+1,p.q.length,true,false)}<div class="card"><div class="word">${esc(w.e)}</div><div class="mean">${esc(w.j)}</div>${emoHtml(w)}${exHtml(w)}${etyHtml(w)}${rec?`<div class="badge ${mark}">${SYM[mark]}</div><div class="mu">${e.toFixed(1)}秒で思い出した</div>`:`<div class="badge x">✕</div><div class="mu">思い出せなかった</div>`}</div>`
+ app.innerHTML=`${navBar(cb==='rnd'?'ランダム':'第'+p.r+'周',p.pos+1,p.q.length,true,false)}<div class="card"><div class="word">${esc(w.e)}</div>${ipaTag(w)}<div class="mean">${esc(w.j)}</div>${emoHtml(w)}${exHtml(w)}${etyHtml(w)}${rec?`<div class="badge ${mark}">${SYM[mark]}</div><div class="mu">${e.toFixed(1)}秒で思い出した</div>`:`<div class="badge x">✕</div><div class="mu">思い出せなかった</div>`}</div>`
  +(rec?`<button class="btn" id="a">${S.dir==='je'?'英語は合っていた':'意味は合っていた'}（${SYM[mark]}）</button><button class="btn ng" id="b">${S.dir==='je'?'英語が違った':'意味が違った'}（✕にする）</button>`:`<button class="btn" id="a">次へ</button>`);
- document.getElementById('a').onclick=()=>commit(i,rec?mark:'x');
+ ipaLoad();if(autoPlay())speak(w.e);document.getElementById('a').onclick=()=>commit(i,rec?mark:'x');
  const b=document.getElementById('b');if(b)b.onclick=()=>commit(i,'x');bindNav(()=>test())}
 
 function commit(i,mark){
@@ -318,8 +319,62 @@ function afxAns(ok,o){
 function afxEnd(){
  app.innerHTML=`<h1>おつかれさま</h1><div class="stat"><div class="o">${AQ.ok}<small>正解</small></div><div class="x">${AQ.q.length-AQ.ok}<small>不正解</small></div></div><button class="btn" id="ar">もう一度</button><button class="btn sec" id="al2">接辞の一覧へ</button>`;
  document.getElementById('ar').onclick=()=>AQ.t===null?afxCfg():afxCfg(AQ.t,AQ.i);document.getElementById('al2').onclick=afxList}
-function tabBar(a){return `<div class="tabs">${['5周学習','ランダム','例文練習','苦手','復習','記録','接辞'].map((t,i)=>`<button data-t="${i}" class="${i==a?'on':''}">${t}</button>`).join('')}</div>`}
-function bindTabs(){app.querySelectorAll('.tabs button').forEach(el=>el.onclick=()=>{const t=+el.dataset.t;t==0?home():t==2?exCfg():t==3?weak():t==4?review():t==5?stats():t==6?afxList():rndCfg()})}
+
+/* ===== 発音（IPA・音声） ===== */
+const A2I={AA:'ɑ',AE:'æ',AH:'ʌ',AO:'ɔ',AW:'aʊ',AY:'aɪ',EH:'ɛ',ER:'ɝ',EY:'eɪ',IH:'ɪ',IY:'i',OW:'oʊ',OY:'ɔɪ',UH:'ʊ',UW:'u',B:'b',CH:'tʃ',D:'d',DH:'ð',F:'f',G:'ɡ',HH:'h',JH:'dʒ',K:'k',L:'l',M:'m',N:'n',NG:'ŋ',P:'p',R:'r',S:'s',SH:'ʃ',T:'t',TH:'θ',V:'v',W:'w',Y:'j',Z:'z',ZH:'ʒ'};
+let IPA={},IPAtry=false;try{IPA=JSON.parse(localStorage.getItem('ipa_v1')||'{}')}catch(e){}
+function arpa2ipa(str){
+ const ph=str.trim().split(/\s+/).map(x=>{const m=x.match(/^([A-Z]+)([012])?$/);return m?{p:m[1],s:m[2]===undefined?-1:+m[2]}:null}).filter(Boolean);
+ const isV=o=>o.s>=0,syl=ph.filter(isV).length,ST=new Set(['P','B','T','D','K','G','F','TH']),LR=new Set(['L','R']);
+ let out='';let first=true;
+ ph.forEach((o,k)=>{});
+ const marks={};
+ ph.forEach((o,k)=>{if(isV(o)&&syl>1&&(o.s==1||o.s==2)){
+  let j=k;while(j>0&&!isV(ph[j-1]))j--;
+  const prevV=ph.slice(0,k).some(isV);let st=j;
+  if(prevV){const c=k-j;st=k;if(c>=1)st=k-1;
+   if(c>=2){const a=ph[k-2].p,b=ph[k-1].p;if(a=='S'&&(['P','T','K'].includes(b)))st=k-2;else if(ST.has(a)&&LR.has(b)&&a!='TH'||ST.has(a)&&b=='R'||(['P','B','K','G','F'].includes(a)&&b=='L'))st=k-2;
+    if(c>=3&&ph[k-3].p=='S'&&ST.has(a)&&LR.has(b))st=k-3}}
+  marks[st]=(marks[st]||'')+(o.s==1?'ˈ':'ˌ')}});
+ ph.forEach((o,k)=>{if(marks[k])out+=marks[k];let t=A2I[o.p]||'';if(o.p=='AH'&&o.s==0)t='ə';if(o.p=='ER'&&o.s==0)t='ɚ';out+=t});
+ return out}
+function ipaOf(e){return IPA[String(e).toLowerCase()]||''}
+function ipaLoad(){
+ if(IPAtry)return;const need=S.words.filter(w=>!IPA[w.e.toLowerCase()]);
+ if(need.length<S.words.length*0.05&&S.words.length)return;IPAtry=true;
+ const set=new Set(S.words.map(w=>w.e.toLowerCase()));
+ fetch('https://cdn.jsdelivr.net/gh/cmusphinx/cmudict@master/cmudict.dict').then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{
+  const o={};t.split('\n').forEach(l=>{const i=l.indexOf(' ');if(i<1)return;const w=l.slice(0,i);if(!set.has(w)||o[w])return;o[w]=arpa2ipa(l.slice(i+1))});
+  Object.keys(o).forEach(w=>{o[w]='/'+o[w]+'/'});IPA=Object.assign(IPA,o);
+  try{localStorage.setItem('ipa_v1',JSON.stringify(IPA))}catch(e){}
+  document.querySelectorAll('.ipa[data-e]').forEach(el=>el.textContent=ipaOf(el.dataset.e))}).catch(()=>{IPAtry=false;setTimeout(()=>{IPAtry=true},60000)})}
+let VO=null;
+function speak(e){try{const sy=window.speechSynthesis;if(!sy)return;sy.cancel();const u=new SpeechSynthesisUtterance(e);u.lang='en-US';u.rate=.85;
+ const vs=sy.getVoices();VO=VO||vs.find(v=>/en[-_]US/i.test(v.lang)&&/Samantha|Google|Aaron|Ava|Allison|Microsoft/i.test(v.name))||vs.find(v=>/en[-_]US/i.test(v.lang));if(VO)u.voice=VO;sy.speak(u)}catch(x){}}
+function ipaTag(w){return `<div class="ipr"><span class="ipa" data-e="${esc(w.e)}">${esc(ipaOf(w.e))}</span><button class="spk" data-e="${esc(w.e)}" aria-label="発音">🔊</button></div>`}
+document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('.spk');if(b){ev.stopPropagation();speak(b.dataset.e)}},true);
+const autoPlay=()=>localStorage.getItem('ipa_auto')==='1';
+/* ===== 単語一覧 ===== */
+let WLP=0,WLQ='';
+function wordList(){
+ ipaLoad();const PS=100,N=S.words.length,pages=Math.ceil(N/PS);
+ let h=`<h1>コクタン</h1>${tabBar(7)}<input id="wq" type="search" placeholder="英語・日本語・No. で検索" value="${esc(WLQ)}" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--ln);border-radius:10px;background:var(--card);color:inherit;font-size:16px"><div class="chips" style="margin-top:8px"><button class="chip${autoPlay()?' on':''}" id="wla">答えを見る時に自動で発音：${autoPlay()?'ON':'OFF'}</button></div><div id="wlr"></div>`;
+ app.innerHTML=h;bindTabs();
+ const wr=document.getElementById('wlr'),q=document.getElementById('wq');
+ document.getElementById('wla').onclick=()=>{localStorage.setItem('ipa_auto',autoPlay()?'0':'1');wordList()};
+ function draw(){
+  const v=WLQ.trim().toLowerCase();let L=S.words.map((w,i)=>({w,i,n:w.n||i+1})),pg='';
+  if(v)L=/^\d+$/.test(v)?L.filter(o=>String(o.n)===v):L.filter(o=>o.w.e.toLowerCase().includes(v)||String(o.w.j).toLowerCase().includes(v));
+  else{const a=WLP*PS;L=L.slice(a,a+PS);
+   pg=`<div style="display:flex;gap:6px;align-items:center;margin:10px 0"><button class="btn sec" id="wp" style="margin:0;flex:1"${WLP?'':' disabled'}>◀</button><select id="ws" style="flex:2;padding:9px;border-radius:10px;border:1px solid var(--ln);background:var(--card);color:inherit;font-size:15px">${Array.from({length:pages},(_,k)=>`<option value="${k}"${k==WLP?' selected':''}>No.${k*PS+1}〜${Math.min(N,(k+1)*PS)}</option>`).join('')}</select><button class="btn sec" id="wn" style="margin:0;flex:1"${WLP<pages-1?'':' disabled'}>▶</button></div>`}
+  wr.innerHTML=(v?`<p class="mu">${L.length}件${L.length>100?'（先頭100件）':''}</p>`:pg)+L.slice(0,100).map((o,k)=>`<div class="wk2" data-k="${k}"><div class="wl"><span class="no">${o.n}</span><span class="we"><b>${esc(o.w.e)}</b> <span class="ipa" data-e="${esc(o.w.e)}">${esc(ipaOf(o.w.e))}</span><small>${esc(String(o.w.j).split(/[；;]/)[0])}</small></span><button class="spk" data-e="${esc(o.w.e)}" aria-label="発音">🔊</button></div><div class="sd" style="display:none;padding:6px 6px 10px"></div></div>`).join('');
+  const R=L.slice(0,100);
+  wr.querySelectorAll('.wk2').forEach(el=>el.querySelector('.wl').onclick=()=>{const d=el.querySelector('.sd'),o=R[+el.dataset.k];if(d.style.display==='none'){if(!d.innerHTML)d.innerHTML=`<div class="mean" style="font-size:16px">${esc(o.w.j)}</div>${emoHtml(o.w)}${exHtml(o.w)}${etyHtml(o.w)}`;d.style.display=''}else d.style.display='none'});
+  const wp=document.getElementById('wp'),wn=document.getElementById('wn'),ws=document.getElementById('ws');
+  if(wp){wp.onclick=()=>{WLP--;draw();scrollTo(0,0)};wn.onclick=()=>{WLP++;draw();scrollTo(0,0)};ws.onchange=()=>{WLP=+ws.value;draw();scrollTo(0,0)}}}
+ q.oninput=()=>{WLQ=q.value;draw()};draw()}
+function tabBar(a){return `<div class="tabs">${['5周学習','ランダム','例文練習','苦手','復習','記録','接辞','単語一覧'].map((t,i)=>`<button data-t="${i}" class="${i==a?'on':''}">${t}</button>`).join('')}</div>`}
+function bindTabs(){app.querySelectorAll('.tabs button').forEach(el=>el.onclick=()=>{const t=+el.dataset.t;t==0?home():t==2?exCfg():t==3?weak():t==4?review():t==5?stats():t==6?afxList():t==7?wordList():rndCfg()})}
 function rndCfg(cap,tab){cap=cap||1900;tab=tab||1;window.RC=cap;window.RT=tab;
  const nums=S.words.map((w,i)=>w.n||i+1),hi=Math.min(cap,Math.max(...nums));
  app.innerHTML=`<h1>コクタン</h1>${tabBar(tab)}<p class="mu">下の欄で出題範囲を自由に選べます（例：1〜40、400〜500）。5周の進捗には影響しません。</p><div class="rg">出題範囲：No.<input id="ra" type="number" value="1"> 〜 <input id="rb" type="number" value="${hi}"></div><div class="rg">問題数：<input id="rc" type="number" value="50"> 問</div><p class="mu" id="rm"></p><button class="btn" id="rgo">始める</button><button class="btn sec" id="rh">ホームへ</button>`;
