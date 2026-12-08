@@ -30,7 +30,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 textarea{width:100%;min-height:200px;box-sizing:border-box;padding:12px;border:1px solid var(--ln);border-radius:12px;background:var(--card);color:var(--fg);font:14px/1.5 ui-monospace,Menlo,monospace}
 .ex .us{color:var(--fg);font-weight:700;margin-bottom:14px}.ex .en{color:var(--fg)}.ex .jp{margin-top:2px}
 .ex{margin-top:14px;padding-top:12px;border-top:1px solid var(--ln);text-align:left;font-size:15px;color:var(--mu);white-space:pre-line}
-.tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:10px 0 14px}.tabs button{flex:1;padding:10px 4px;border:1px solid var(--ln);border-radius:10px;background:var(--card);font-size:12px;color:var(--mu)}.tabs button.on{background:var(--ac);color:var(--acf);border-color:var(--ac);font-weight:700}
+.tabs{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;margin:10px 0 14px}.tabs button{flex:1;padding:10px 0;border:1px solid var(--ln);border-radius:10px;background:var(--card);font-size:11px;color:var(--mu)}.tabs button.on{background:var(--ac);color:var(--acf);border-color:var(--ac);font-weight:700}
 .rg{margin:10px 0;color:var(--mu);font-size:14px}.rg input{width:84px;padding:8px;border:1px solid var(--ln);border-radius:8px;background:var(--card);color:var(--fg);font:inherit}
 .stat{display:flex;justify-content:space-around;font-size:26px;font-weight:700;margin:12px 0}.stat small{display:block;font-size:12px;color:var(--mu);font-weight:400}
 .ti{display:block;width:100%;box-sizing:border-box;padding:12px;margin:8px 0;border:1px solid var(--ln);border-radius:10px;background:var(--card);color:var(--fg);font:inherit}
@@ -69,7 +69,7 @@ function home(){
  h+=`<div style="margin-top:14px"><button class="ghost" id="lgb">勉強記録</button><button class="ghost" id="imp">単語を入れ替える</button><button class="ghost" id="exb">例文を追加する</button><button class="ghost" id="emb">イメージを追加</button><button class="ghost" id="etb">語源を追加</button><button class="ghost" id="acb">${A?'同期：ON':'ログイン／同期'}</button><button class="ghost" id="rst">進捗をリセット</button></div>`;
  app.innerHTML=h;
  app.querySelectorAll('.row').forEach(el=>el.onclick=()=>intro(+el.dataset.b));
- document.getElementById('lgb').onclick=logScreen;{const rb=document.getElementById('rvb');if(rb)rb.onclick=review}document.getElementById('imp').onclick=imp;document.getElementById('exb').onclick=exImp;document.getElementById('emb').onclick=emoImp;document.getElementById('etb').onclick=etyImp;document.getElementById('acb').onclick=()=>acct();bindTabs();
+ document.getElementById('lgb').onclick=stats;{const rb=document.getElementById('rvb');if(rb)rb.onclick=review}document.getElementById('imp').onclick=imp;document.getElementById('exb').onclick=exImp;document.getElementById('emb').onclick=emoImp;document.getElementById('etb').onclick=etyImp;document.getElementById('acb').onclick=()=>acct();bindTabs();
  const r=document.getElementById('rst');let armed=false;
  r.onclick=()=>{if(!armed){armed=true;r.textContent='もう一度タップで確定';return}S.prog={};save();home()}}
 
@@ -222,8 +222,32 @@ function weak(){
  app.querySelectorAll('.wk').forEach(r=>r.onclick=()=>r.classList.toggle('open'));
  const wt=document.getElementById('wt');if(wt)wt.onclick=()=>rndStart(shuffle(L.map(o=>o.i)));
  const wr=document.getElementById('wr');let armed=false;wr.onclick=()=>{if(!armed){armed=true;wr.textContent='もう一度タップで確定';return}S.cnt={};save();weak()}}
-function tabBar(a){return `<div class="tabs">${['5周学習','ランダム','例文練習','苦手','復習'].map((t,i)=>`<button data-t="${i}" class="${i==a?'on':''}">${t}</button>`).join('')}</div>`}
-function bindTabs(){app.querySelectorAll('.tabs button').forEach(el=>el.onclick=()=>{const t=+el.dataset.t;t==0?home():t==2?exCfg():t==3?weak():t==4?review():rndCfg()})}
+function stats(){
+ srsInit();const L=S.log||{},tot=e=>e?(e.o||0)+(e.t||0)+(e.x||0):0,has=k=>tot(L[k])>0;
+ const keys=Object.keys(L).filter(has).sort(),nd=keys.length;
+ let cur=0;{let i=has(ymd())?0:1;while(has(ymd(Date.now()-i*864e5))){cur++;i++}}
+ let best=0,run=0,prev=null;keys.forEach(k=>{const d=Date.parse(k+'T00:00:00Z');run=(prev!==null&&d-prev===864e5)?run+1:1;prev=d;if(run>best)best=run});
+ best=Math.max(best,cur);
+ const sq=[];for(let i=29;i>=0;i--){const k=ymd(Date.now()-i*864e5);sq.push(`<span title="${k}" style="flex:1;height:26px;border-radius:5px;background:${has(k)?'var(--ok)':'var(--ln)'}"></span>`)}
+ let line='';
+ if(nd){const t0=Date.parse(keys[0]+'T00:00:00Z'),t1=Date.parse(ymd()+'T00:00:00Z'),span=Math.max(1,Math.round((t1-t0)/864e5)),pts=[];let c=0;
+  for(let d=0;d<=span;d++){const k=new Date(t0+d*864e5).toISOString().slice(0,10);if(has(k))c++;pts.push([d,c])}
+  const W=300,H=120,px=d=>8+(W-16)*d/span,py=v=>H-10-(H-24)*v/nd,pl=pts.map(p=>px(p[0]).toFixed(1)+','+py(p[1]).toFixed(1)).join(' ');
+  line=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block"><polygon points="${px(0)},${H-10} ${pl} ${px(span)},${H-10}" style="fill:var(--ac);opacity:.15"/><polyline points="${pl}" style="fill:none;stroke:var(--ac);stroke-width:2.5;stroke-linejoin:round"/><line x1="8" y1="${H-10}" x2="${W-8}" y2="${H-10}" style="stroke:var(--ln)"/><text x="8" y="${H-0}" font-size="10" style="fill:var(--mu)">${keys[0].slice(5).replace('-','/')}</text><text x="${W-8}" y="${H-0}" text-anchor="end" font-size="10" style="fill:var(--mu)">${ymd().slice(5).replace('-','/')}</text><text x="${W-8}" y="12" text-anchor="end" font-size="11" style="fill:var(--ac);font-weight:700">${nd}日</text></svg>`}
+ else line=`<p class="mu">まだ記録がありません。</p>`;
+ const R=S.srs||{},bx=[0,0,0,0,0,0,0];Object.values(R).forEach(r=>bx[Math.min(6,r.b||0)]++);
+ const seen=Object.keys(R).length,mast=bx[5]+bx[6],pct=seen?Math.round(100*mast/seen):0;
+ const lb=['忘れた','1日','3日','7日','14日','30日','60日+'],cl=['var(--ng)','var(--ng)','var(--tri)','var(--tri)','var(--ok)','var(--ok)','var(--ok)'],mx=Math.max(1,...bx);
+ const bars=bx.map((n,i)=>`<div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%"><span style="font-size:11px;color:var(--mu)">${n||''}</span><div style="width:100%;background:${cl[i]};opacity:${n?1:.2};border-radius:4px 4px 0 0;height:${n?Math.max(4,Math.round(80*n/mx)):2}px"></div></div>`).join('');
+ const bs=`display:flex;gap:4px`;
+ app.innerHTML=`<h1>コクタン</h1>${tabBar(5)}
+<div class="card" style="text-align:left"><div style="font-size:13px;color:var(--mu)">連続学習日数</div><div style="font-size:34px;font-weight:700">${cur}<span style="font-size:15px;font-weight:400"> 日　最長 ${best}日</span></div><div style="${bs};margin-top:10px">${sq.join('')}</div><div style="font-size:11px;color:var(--mu);margin-top:4px">直近30日（緑＝学習した日）</div></div>
+<div class="card" style="text-align:left"><div style="font-size:13px;color:var(--mu)">学習した日数（累計）</div><div style="font-size:34px;font-weight:700;margin-bottom:6px">${nd}<span style="font-size:15px;font-weight:400"> 日</span></div>${line}</div>
+<div class="card" style="text-align:left"><div style="font-size:13px;color:var(--mu)">定着度</div><div style="font-size:34px;font-weight:700">${pct}<span style="font-size:15px;font-weight:400"> %　定着 ${mast}語 / 学習済み ${seen}語（全${S.words.length}語）</span></div><div style="${bs};height:110px;margin-top:10px;border-bottom:1px solid var(--ln)">${bars}</div><div style="${bs};font-size:10px;color:var(--mu)">${lb.map(t=>`<span style="flex:1;text-align:center">${t}</span>`).join('')}</div><div style="font-size:12px;color:var(--mu);margin-top:8px">棒は「次に復習するまでの間隔」ごとの語数です。右へ行くほど長く覚えている語（30日以上で定着とします）。</div></div>
+<button class="btn sec" id="stl">日ごとの記録を見る</button>`;
+ bindTabs();document.getElementById('stl').onclick=logScreen}
+function tabBar(a){return `<div class="tabs">${['5周学習','ランダム','例文練習','苦手','復習','記録'].map((t,i)=>`<button data-t="${i}" class="${i==a?'on':''}">${t}</button>`).join('')}</div>`}
+function bindTabs(){app.querySelectorAll('.tabs button').forEach(el=>el.onclick=()=>{const t=+el.dataset.t;t==0?home():t==2?exCfg():t==3?weak():t==4?review():t==5?stats():rndCfg()})}
 function rndCfg(cap,tab){cap=cap||1900;tab=tab||1;window.RC=cap;window.RT=tab;
  const nums=S.words.map((w,i)=>w.n||i+1),hi=Math.min(cap,Math.max(...nums));
  app.innerHTML=`<h1>コクタン</h1>${tabBar(tab)}<p class="mu">下の欄で出題範囲を自由に選べます（例：1〜40、400〜500）。5周の進捗には影響しません。</p><div class="rg">出題範囲：No.<input id="ra" type="number" value="1"> 〜 <input id="rb" type="number" value="${hi}"></div><div class="rg">問題数：<input id="rc" type="number" value="50"> 問</div><p class="mu" id="rm"></p><button class="btn" id="rgo">始める</button><button class="btn sec" id="rh">ホームへ</button>`;
