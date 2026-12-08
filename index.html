@@ -267,11 +267,13 @@ const afxWm=()=>{const m={};S.words.forEach(w=>m[w.e.toLowerCase()]=w);return m}
 const afxM1=j=>String(j||'').split(/[；;]/)[0].replace(/（[^）]*）/g,'').replace(/\([^)]*\)/g,'').trim();
 let AT=0;
 const afxHl=(kind,w,f)=>{const b=f.replace('-','');return kind==='p'?(w.startsWith(b)?`<b style="color:var(--ac)">${esc(b)}</b>${esc(w.slice(b.length))}`:esc(w)):(w.endsWith(b)?`${esc(w.slice(0,w.length-b.length))}<b style="color:var(--ac)">${esc(b)}</b>`:esc(w))};
+const AX0=()=>Object.keys(S.ety||{}).length>0;
 function afxList(){
  afxB();const L=AT?AFX.s:AFX.p,chip=(v,l)=>`<button class="chip${AT==v?' on':''}" data-v="${v}">${l}</button>`;
  let h=`<h1>コクタン</h1>${tabBar(6)}<p class="mu">単語の頭（接頭辞）と終わり（接尾辞）のパターンです。タップすると、その接辞を使っている単語と No. が見られます。</p><div class="chips">${chip(0,'接頭辞（'+AFX.p.length+'）')}${chip(1,'接尾辞（'+AFX.s.length+'）')}</div><button class="btn" id="afq">接辞で意味を推測する練習</button>`;
+ if(!AX0())h+=`<div class="card" style="text-align:left"><b>語源データがまだ入っていません</b><p class="mu">接頭辞の一覧は、登録した語源データ（629語ぶん）から作られます。下のボタンから「Target1900 語源」のテキストを貼り付けると表示されます。</p><button class="btn" id="aei">語源データを追加する</button></div>`;
  L.forEach((a,i)=>h+=`<button class="row" data-i="${i}"><span><b>${esc(a[0])}</b><small>${esc(a[1])}</small></span><em>${a[2].length}語</em></button>`);
- app.innerHTML=h;bindTabs();
+ app.innerHTML=h;bindTabs();const ae=document.getElementById('aei');if(ae)ae.onclick=etyImp;
  app.querySelectorAll('.chips .chip').forEach(b=>b.onclick=()=>{AT=+b.dataset.v;afxList()});
  app.querySelectorAll('.row').forEach(b=>b.onclick=()=>afxDetail(AT,+b.dataset.i));
  document.getElementById('afq').onclick=()=>afxCfg()}
