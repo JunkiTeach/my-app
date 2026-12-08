@@ -451,9 +451,38 @@ async function pull(){
   rows.forEach(r=>{if(Date.parse(r.updated_at)>lt)last[r.key]=JSON.stringify(parts[r.key])});
   setSync('同期済み');return took
  }catch(e){setSync('同期エラー：通信を確認してください');return false}}
+
+/* ===== 購入コード・端末制限・単語帳の取り込み ===== */
+const devId=()=>{let d='';try{d=localStorage.getItem('dev_id')||''}catch(e){}if(!d){d=(self.crypto&&crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now().toString(36));try{localStorage.setItem('dev_id',d)}catch(e){}}return d};
+async function rpcCall(name,body){const t=await token();const r=await fetch(SB+'/rest/v1/rpc/'+name,{method:'POST',headers:sbH(t),body:JSON.stringify(body)});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
+async function decBook(keyHex,buf){const u=new Uint8Array(buf);const k=await crypto.subtle.importKey('raw',Uint8Array.from(keyHex.match(/../g).map(h=>parseInt(h,16))),'AES-GCM',false,['decrypt']);return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},k,u.slice(12)))}
+function importBook(txt){
+ const L=txt.split(/\r?\n/).filter(l=>l.trim()),wl=[],xl=[],tl=[];
+ L.forEach(l=>{if(l.includes('<svg'))return;const c=(l.match(/\|/g)||[]).length;if(l.includes('\t')||c<2)wl.push(l);else if(c>=3)tl.push(l);else xl.push(l)});
+ const seen=new Set(),w=wl.map(l=>l.match(/^\s*(?:(\d+)\s*[\t,|]\s*(?=[^\t,|]+[\t,|]))?([^\t,|]+?)\s*[\t,|]\s*(.+?)\s*$/)).filter(Boolean).map(m=>({n:m[1]?+m[1]:0,e:m[2],j:m[3]})).filter(x=>{const k=x.e.toLowerCase();if(seen.has(k))return false;seen.add(k);return true});
+ if(!w.length)throw new Error('単語帳の中身を読み取れませんでした。');
+ const ex={},exj={},ety={};
+ xl.forEach(l=>{const q=l.split('|');if(q.length<2)return;const e=q[0].trim().toLowerCase(),t=q[1].trim();if(!e||!t)return;ex[e]=t;exj[e]=q.slice(2).join('|').trim()});
+ tl.forEach(l=>{const q=l.split('|').map(x=>x.trim());if(q.length<2||!q[0])return;ety[q[0].toLowerCase()]={a:q[1],b:q[2]||'',c:q[3]||''}});
+ const same=(S.words||[]).length===w.length&&S.words[0]&&S.words[0].e===w[0].e&&S.words[w.length-1].e===w[w.length-1].e;
+ S={...S,words:w,prog:same?(S.prog||{}):{},ex,exj,ety,svg:S.svg||{},bookV:BOOKV};save();return w.length}
+const BOOKV=1;
+async function unlock(manual){
+ if(!A)return 'auth';
+ let r;try{r=await rpcCall('my_access',{d:devId()})}catch(e){return 'net'}
+ if(r.status!=='ok')return r.status;
+ if(!manual&&S.bookV===BOOKV&&(S.words||[]).length>=1000)return 'ok';
+ let buf;try{const x=await fetch('wb.enc?v='+Date.now(),{cache:'no-store'});if(!x.ok)throw 0;buf=await x.arrayBuffer()}catch(e){return 'nofile'}
+ try{importBook(await decBook(r.key,buf))}catch(e){return 'bad'}
+ return 'loaded'}
+const UMSG={noent:'購入コードを入力してください。コードは、購入後にLINEでお送りしたものです。',limit:'このアカウントで使える端末は2台までです。ほかの端末で使っている場合は、運営にご連絡ください。',net:'通信できませんでした。インターネット接続を確認してください。',nofile:'単語帳のファイルが見つかりませんでした。しばらくしてからもう一度お試しください。',bad:'単語帳を開けませんでした。運営にご連絡ください。',bad2:'端末の識別に失敗しました。ページを読み込み直してください。'};
+async function afterLogin(){await pull();await push();const u=await unlock();if(u==='loaded'){await push();alert('単語帳を読み込みました（'+S.words.length+'語）');home()}else if(u==='ok')home();else if(u==='noent'||u==='limit')acct(UMSG[u]);else home()}
 function acct(msg,mode){
  if(A){
-  app.innerHTML=`<h1>アカウント</h1><p class="mu">${esc(A.email)} でログイン中です。単語・例文・進捗が、ログインした他の端末と同期されます。</p><p class="mu" id="sy">${esc(syncMsg)}</p><button class="btn" id="sn">今すぐ同期</button><button class="btn sec" id="so">ログアウト</button><button class="btn sec" id="hm">ホームへ</button>`;
+  app.innerHTML=`<h1>アカウント</h1><p class="mu">${esc(A.email)} でログイン中です。単語・例文・進捗が、ログインした他の端末と同期されます。</p><p class="mu" id="sy">${esc(syncMsg)}</p><div class="card" style="text-align:left"><b>購入コード</b><p class="mu" id="lm">${esc(msg||'')}</p><input class="ti" id="cd" placeholder="KOKU-XXXX-XXXX" autocapitalize="characters" autocomplete="off"><button class="btn" id="cb">コードを使う</button><button class="ghost" id="rl" style="font-size:12px;padding:6px 10px;border:none;text-decoration:underline">単語帳を取り込み直す</button></div><button class="btn" id="sn">今すぐ同期</button><button class="btn sec" id="so">ログアウト</button><button class="btn sec" id="hm">ホームへ</button>`;
+  const lm=document.getElementById('lm');
+  document.getElementById('cb').onclick=async()=>{const bt=document.getElementById('cb');if(bt.disabled)return;const c=document.getElementById('cd').value.replace(/[！-～]/g,x=>String.fromCharCode(x.charCodeAt(0)-0xFEE0)).trim();if(!c){lm.textContent='コードを入力してください。';return}bt.disabled=true;lm.textContent='確認しています…';try{const r=await rpcCall('redeem_code',{c});if(r==='ok'||r==='already'){const u=await unlock(true);if(u==='loaded'){await push();alert('単語帳を読み込みました（'+S.words.length+'語）');home();return}lm.textContent=UMSG[u]||'完了しました。'}else if(r==='invalid')lm.textContent='このコードは使えません。入力を確認するか、すでに使われたコードでないか確認してください。';else lm.textContent='うまくいきませんでした。もう一度お試しください。'}catch(e){lm.textContent=UMSG.net}finally{bt.disabled=false}};
+  document.getElementById('rl').onclick=async()=>{lm.textContent='取り込んでいます…';const u=await unlock(true);if(u==='loaded'){await push();alert('単語帳を読み込みました（'+S.words.length+'語）');home()}else lm.textContent=UMSG[u]||'完了しました。'};
   document.getElementById('sn').onclick=async()=>{setSync('同期中…');await pull();await push();home()};
   document.getElementById('so').onclick=()=>{signOut();acct()};
  }else{
@@ -462,7 +491,7 @@ function acct(msg,mode){
   document.getElementById('sw').onclick=()=>acct('',up?'in':'up');
   const half=v=>v.replace(/[！-～]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/\u3000/g,' ');const cred=()=>({email:half(document.getElementById('em').value).trim(),password:document.getElementById('pw').value});
   const fail=e=>{document.getElementById('ms').textContent=e.message||'うまくいきませんでした'};
-  const after=async()=>{await pull();await push();home()};
+  const after=afterLogin;
   if(!up)document.getElementById('li').onclick=async()=>{const bt=document.getElementById('li');if(bt.disabled)return;bt.disabled=true;try{setAuth(await sbAuth('token?grant_type=password',cred()));await after()}catch(e){fail(e)}finally{bt.disabled=false}};
   if(up){document.getElementById('su').onclick=async()=>{const m=document.getElementById('ms'),bt=document.getElementById('su');if(bt.disabled)return;bt.disabled=true;m.textContent='登録しています…';try{const c=cred();if(!c.email||c.password.length<6){m.textContent='メールアドレスと、6文字以上のパスワードを入力してください。';return}
   const rd=/^https?:/.test(location.protocol)?'?redirect_to='+encodeURIComponent(location.href.split('#')[0]):'';
@@ -483,8 +512,8 @@ home();
 (async()=>{
  const f=await fromHash();
  if(f==='err'){acct('確認リンクが無効か、期限切れです。もう一度「新規登録」するか、「確認メールを再送」を押してください。');return}
- if(f===true){await pull();await push();home();return}
- if(A){const t=await pull();if(!t)return;const on=app.querySelector('.tabs .on');if((on&&on.dataset.t==='0')||app.querySelector('#ta'))home()}
+ if(f===true){await afterLogin();return}
+ if(A){const t=await pull();const u=await unlock();if(u==='loaded'){await push();home();return}if(!t)return;const on=app.querySelector('.tabs .on');if((on&&on.dataset.t==='0')||app.querySelector('#ta'))home()}
 })();
 </script><script>if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(function(){});</script>
 </body></html>
