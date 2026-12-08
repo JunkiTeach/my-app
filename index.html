@@ -466,7 +466,7 @@ function importBook(txt){
  tl.forEach(l=>{const q=l.split('|').map(x=>x.trim());if(q.length<2||!q[0])return;ety[q[0].toLowerCase()]={a:q[1],b:q[2]||'',c:q[3]||''}});
  const same=(S.words||[]).length===w.length&&S.words[0]&&S.words[0].e===w[0].e&&S.words[w.length-1].e===w[w.length-1].e;
  S={...S,words:w,prog:same?(S.prog||{}):{},ex,exj,ety,svg:S.svg||{},bookV:BOOKV};save();return w.length}
-const BOOKV=1;
+const BOOKV=2;
 async function unlock(manual){
  if(!A)return 'auth';
  let r;try{r=await rpcCall('my_access',{d:devId()})}catch(e){return 'net'}
