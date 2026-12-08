@@ -62,13 +62,16 @@ const DESC=['','全体を確認して、◯△✕に仕分けます。','1周目
 function home(){
  if(!S.words.length)return imp();
  let h=`<h1>コクタン</h1>${tabBar(0)}<p class="mu">全${S.words.length}語・${B}語ずつ5周</p>`;
+ h+=`<input id="sq" type="search" placeholder="単語を検索（英語・日本語・No.）" autocomplete="off" style="width:100%;box-sizing:border-box;padding:12px;border:1px solid var(--ln);border-radius:12px;background:var(--card);color:var(--fg);font:inherit;margin-bottom:8px"><div id="sr"></div><div id="hl"><div class="chips"><button class="chip${S.dir==='je'?'':' on'}" data-d="ej">英語→日本語</button><button class="chip${S.dir==='je'?' on':''}" data-d="je">日本語→英語</button></div>`;
  {const dn=dueList().length;if(dn)h+=`<button class="btn" id="rvb">今日の復習 ${dn}語</button>`}
  for(let b=0;b<nb();b++){const p=S.prog[b];
   const st=!p?'未開始':p.r>5?'完了':`第${p.r}周${p.q?'（途中）':''}`;
   h+=`<button class="row" data-b="${b}"><span>${rng(b)}</span><em>${st}</em></button>`}
- h+=`<div style="margin-top:14px"><button class="ghost" id="lgb">勉強記録</button><button class="ghost" id="imp">単語を入れ替える</button><button class="ghost" id="exb">例文を追加する</button><button class="ghost" id="emb">イメージを追加</button><button class="ghost" id="etb">語源を追加</button><button class="ghost" id="acb">${A?'同期：ON':'ログイン／同期'}</button><button class="ghost" id="rst">進捗をリセット</button></div>`;
+ h+=`</div><div style="margin-top:14px"><button class="ghost" id="lgb">勉強記録</button><button class="ghost" id="imp">単語を入れ替える</button><button class="ghost" id="exb">例文を追加する</button><button class="ghost" id="emb">イメージを追加</button><button class="ghost" id="etb">語源を追加</button><button class="ghost" id="acb">${A?'同期：ON':'ログイン／同期'}</button><button class="ghost" id="rst">進捗をリセット</button></div>`;
  app.innerHTML=h;
- app.querySelectorAll('.row').forEach(el=>el.onclick=()=>intro(+el.dataset.b));
+ app.querySelectorAll('#hl .row').forEach(el=>el.onclick=()=>intro(+el.dataset.b));
+ app.querySelectorAll('#hl .chip').forEach(el=>el.onclick=()=>{S.dir=el.dataset.d;save();home()});
+ homeSearch();
  document.getElementById('lgb').onclick=stats;{const rb=document.getElementById('rvb');if(rb)rb.onclick=review}document.getElementById('imp').onclick=imp;document.getElementById('exb').onclick=exImp;document.getElementById('emb').onclick=emoImp;document.getElementById('etb').onclick=etyImp;document.getElementById('acb').onclick=()=>acct();bindTabs();
  const r=document.getElementById('rst');let armed=false;
  r.onclick=()=>{if(!armed){armed=true;r.textContent='もう一度タップで確定';return}S.prog={};save();home()}}
@@ -89,19 +92,26 @@ function imp(){
  document.getElementById('smp').onclick=()=>{ta.value='apple,りんご\nbook,本\ncity,都市\ndream,夢\nearth,地球\nfriend,友達\ngreen,緑の\nhouse,家\nisland,島\njourney,旅'};
  const bk=document.getElementById('bk');if(bk)bk.onclick=home}
 
+function homeSearch(){
+ const q=document.getElementById('sq'),r=document.getElementById('sr'),hl=document.getElementById('hl');
+ q.oninput=()=>{const v=q.value.trim().toLowerCase();
+  if(!v){r.innerHTML='';hl.style.display='';return}
+  hl.style.display='none';
+  const L=S.words.map((w,i)=>({w,i,n:w.n||i+1})),e=w=>w.e.toLowerCase();
+  let R=/^\d+$/.test(v)?L.filter(o=>String(o.n)===v):[...L.filter(o=>e(o.w)===v),...L.filter(o=>e(o.w)!==v&&e(o.w).startsWith(v)),...L.filter(o=>!e(o.w).startsWith(v)&&(e(o.w).includes(v)||o.w.j.toLowerCase().includes(v)))];
+  const t=R.length;R=R.slice(0,40);
+  r.innerHTML=`<p class="mu">${t}件${t>40?'（先頭40件を表示）':''}</p>`+R.map((o,k)=>`<div class="wk" data-k="${k}"><div class="wh"><b>No.${o.n}　${esc(o.w.e)}</b><span style="color:var(--mu);font-size:13px;text-align:right">${esc(String(o.w.j).split(/[；;]/)[0])}</span></div><div class="sd" style="display:none;margin-top:8px"></div></div>`).join('');
+  r.querySelectorAll('.wk').forEach(el=>el.onclick=()=>{const d=el.querySelector('.sd'),o=R[+el.dataset.k];if(d.style.display==='none'){if(!d.innerHTML)d.innerHTML=`<div class="mean" style="font-size:16px">${esc(o.w.j)}</div>${emoHtml(o.w)}${exHtml(o.w)}${etyHtml(o.w)}`;d.style.display=''}else d.style.display='none'})}}
 function intro(b){
  cb=b;const p=P(b);
  if(p.q&&p.pos<p.q.length)return test();
  while(p.r>1&&p.r<=5&&!setFor(b,p.r).length)p.r++;
  if(p.r>5)return done();
- const n=setFor(b,p.r).length;
- app.innerHTML=`<div class="top"><span>${rng(b)}</span><span>${p.r} / 5周</span></div><div class="card"><h2>第${p.r}周</h2><p class="mu">${DESC[p.r]}</p><div class="word" style="font-size:34px">${n}語</div></div><button class="btn" id="st">始める</button><button class="btn sec" id="hm">ホームへ</button>`;
- document.getElementById('st').onclick=()=>{p.q=p.r==1?setFor(b,1):shuffle(setFor(b,p.r));p.pos=0;p.max=0;save();test()};
- document.getElementById('hm').onclick=home}
+ p.q=p.r==1?setFor(b,1):shuffle(setFor(b,p.r));p.pos=0;p.max=0;save();test()}
 
 function test(){
  const p=P(cb),i=p.q[p.pos],w=S.words[i];
- app.innerHTML=`${navBar(cb==='rnd'?'ランダム':'第'+p.r+'周',p.pos+1,p.q.length,p.pos>0,p.pos<(p.max||0))}<div class="bar"><i style="width:${p.pos/p.q.length*100}%"></i></div><div class="card"><div class="word">${esc(w.e)}</div><div class="timer" id="tt">0.0</div></div><button class="btn" id="rc">思い出した</button><button class="btn sec" id="dk">わからない</button>`;
+ app.innerHTML=`${navBar(cb==='rnd'?'ランダム':'第'+p.r+'周',p.pos+1,p.q.length,p.pos>0,p.pos<(p.max||0))}<div class="bar"><i style="width:${p.pos/p.q.length*100}%"></i></div><div class="card">${S.dir==='je'?`<div class="mu" style="margin:0 0 8px">日本語→英語：英語を思い出す</div><div class="mean" style="margin:0;font-size:24px;line-height:1.5">${esc(w.j)}</div>`:`<div class="word">${esc(w.e)}</div>`}<div class="timer" id="tt">0.0</div></div><button class="btn" id="rc">思い出した</button><button class="btn sec" id="dk">わからない</button>`;
  const tt=document.getElementById('tt');t0=performance.now();clearInterval(tm);
  tm=setInterval(()=>{const e=(performance.now()-t0)/1000;tt.textContent=Math.min(e,10).toFixed(1);tt.className='timer'+(e>3?' t':'')+(e>=10?' x':'');if(e>=10)reveal(i,'x',false)},100);
  document.getElementById('rc').onclick=()=>{const e=(performance.now()-t0)/1000;reveal(i,e<=3?'o':e<=10?'t':'x',e<10,e)};
@@ -111,7 +121,7 @@ function test(){
 function reveal(i,mark,rec,e){const p=P(cb);
  clearInterval(tm);const w=S.words[i];
  app.innerHTML=`${navBar(cb==='rnd'?'ランダム':'第'+p.r+'周',p.pos+1,p.q.length,true,false)}<div class="card"><div class="word">${esc(w.e)}</div><div class="mean">${esc(w.j)}</div>${emoHtml(w)}${exHtml(w)}${etyHtml(w)}${rec?`<div class="badge ${mark}">${SYM[mark]}</div><div class="mu">${e.toFixed(1)}秒で思い出した</div>`:`<div class="badge x">✕</div><div class="mu">思い出せなかった</div>`}</div>`
- +(rec?`<button class="btn" id="a">意味は合っていた（${SYM[mark]}）</button><button class="btn ng" id="b">意味が違った（✕にする）</button>`:`<button class="btn" id="a">次へ</button>`);
+ +(rec?`<button class="btn" id="a">${S.dir==='je'?'英語は合っていた':'意味は合っていた'}（${SYM[mark]}）</button><button class="btn ng" id="b">${S.dir==='je'?'英語が違った':'意味が違った'}（✕にする）</button>`:`<button class="btn" id="a">次へ</button>`);
  document.getElementById('a').onclick=()=>commit(i,rec?mark:'x');
  const b=document.getElementById('b');if(b)b.onclick=()=>commit(i,'x');bindNav(()=>test())}
 
