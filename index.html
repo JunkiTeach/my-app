@@ -113,7 +113,7 @@ function intro(b){
 
 function test(){
  const p=P(cb),i=p.q[p.pos],w=S.words[i];
- app.innerHTML=`${navBar(cb==='rnd'?'ランダム':'第'+p.r+'周',p.pos+1,p.q.length,p.pos>0,p.pos<(p.max||0))}<div class="bar"><i style="width:${p.pos/p.q.length*100}%"></i></div><div class="card">${S.dir==='je'?`<div class="mu" style="margin:0 0 8px">日本語→英語：英語を思い出す</div><div class="mean" style="margin:0;font-size:24px;line-height:1.5">${esc(w.j)}</div>`:`<div class="word">${esc(w.e)}</div>`}<div class="timer" id="tt">0.0</div></div><button class="btn" id="rc">思い出した</button><button class="btn sec" id="dk">わからない</button>`;
+ app.innerHTML=`${navBar(cb==='rnd'?'ランダム':'第'+p.r+'周',p.pos+1,p.q.length,p.pos>0,p.pos<(p.max||0))}<div class="bar"><i style="width:${p.pos/p.q.length*100}%"></i></div><div class="card"><div class="mu" style="margin:0 0 6px;text-align:center">No.${w.n||i+1}</div>${S.dir==='je'?`<div class="mu" style="margin:0 0 8px">日本語→英語：英語を思い出す</div><div class="mean" style="margin:0;font-size:24px;line-height:1.5">${esc(w.j)}</div>`:`<div class="word">${esc(w.e)}</div>`}<div class="timer" id="tt">0.0</div></div><button class="btn" id="rc">思い出した</button><button class="btn sec" id="dk">わからない</button>`;
  const tt=document.getElementById('tt');t0=performance.now();clearInterval(tm);
  tm=setInterval(()=>{const e=(performance.now()-t0)/1000;tt.textContent=Math.min(e,10).toFixed(1);tt.className='timer'+(e>3?' t':'')+(e>=10?' x':'');if(e>=10)reveal(i,'x',false)},100);
  document.getElementById('rc').onclick=()=>{const e=(performance.now()-t0)/1000;reveal(i,e<=3?'o':e<=10?'t':'x',e<10,e)};
@@ -122,7 +122,7 @@ function test(){
 
 function reveal(i,mark,rec,e){const p=P(cb);
  clearInterval(tm);const w=S.words[i];
- app.innerHTML=`${navBar(cb==='rnd'?'ランダム':'第'+p.r+'周',p.pos+1,p.q.length,true,false)}<div class="card"><div class="word">${esc(w.e)}</div>${ipaTag(w)}<div class="mean">${esc(w.j)}</div>${emoHtml(w)}${exHtml(w)}${etyHtml(w)}${rec?`<div class="badge ${mark}">${SYM[mark]}</div><div class="mu">${e.toFixed(1)}秒で思い出した</div>`:`<div class="badge x">✕</div><div class="mu">思い出せなかった</div>`}</div>`
+ app.innerHTML=`${navBar(cb==='rnd'?'ランダム':'第'+p.r+'周',p.pos+1,p.q.length,true,false)}<div class="card"><div class="mu" style="margin:0 0 6px;text-align:center">No.${w.n||i+1}</div><div class="word">${esc(w.e)}</div>${ipaTag(w)}<div class="mean">${esc(w.j)}</div>${emoHtml(w)}${exHtml(w)}${etyHtml(w)}${rec?`<div class="badge ${mark}">${SYM[mark]}</div><div class="mu">${e.toFixed(1)}秒で思い出した</div>`:`<div class="badge x">✕</div><div class="mu">思い出せなかった</div>`}</div>`
  +(rec?`<button class="btn" id="a">${S.dir==='je'?'英語は合っていた':'意味は合っていた'}（${SYM[mark]}）</button><button class="btn ng" id="b">${S.dir==='je'?'英語が違った':'意味が違った'}（✕にする）</button>`:`<button class="btn" id="a">次へ</button>`);
  ipaLoad();if(autoPlay())speak(w.e);document.getElementById('a').onclick=()=>commit(i,rec?mark:'x');
  const b=document.getElementById('b');if(b)b.onclick=()=>commit(i,'x');bindNav(()=>test())}
@@ -156,7 +156,7 @@ const exEn=w=>{const t=exOf(w),k=t.indexOf(': ');return k<0?'':t.slice(k+2)};
 const fmtU=a=>{const o=[];let d=0,c='';for(const ch of a){if(ch==='（')d++;if(ch==='）')d--;if(ch==='／'&&d===0){o.push(c);c=''}else c+=ch}o.push(c);return o.map(s=>s.trim()).filter(Boolean).map(s=>{const m=s.match(/^(.*?)（(.*)）$/);return m?m[1].trim()+'：'+m[2]:s})};
 const exHtml=w=>{const t=exOf(w);if(!t)return'';const k=t.indexOf(': '),a=k<0?t:t.slice(0,k),b=k<0?'':t.slice(k+2),j=exjOf(w);return `<div class="ex"><div class="us">${fmtU(a).map(esc).join('<br>')}</div>${b?'<div class="en">'+esc(b)+'</div>':''}${j?'<div class="jp">'+esc(j)+'</div>':''}</div>`};
 const etyOf=w=>(S.ety||{})[w.e.toLowerCase()]||null;
-const etyHtml=w=>{const e=etyOf(w);if(!e)return'';return `<div class="ety"><b>🧩 ${esc(e.a)}</b>${e.b?'<br>'+esc(e.b):''}${e.c?'<br>仲間：'+esc(e.c):''}</div>`};
+const etyHtml=w=>{const e=etyOf(w);if(!e)return'';return `<div class="ety">${e.a?`<b>🧩 ${esc(e.a)}</b>${e.b?'<br>':''}`:''}${e.b?esc(e.b):''}${e.c?'<br>仲間：'+esc(e.c):''}</div>`};
 function etyImp(){
  const n=Object.keys(S.ety||{}).length;
  app.innerHTML=`<h1>語源を追加</h1><p class="mu">1行に1語、「英単語 | 構成 | 解説 | 同じ語根の仲間」の形で貼り付けます（解説と仲間は省略可）。答え合わせの画面に表示されます。現在${n}語ぶんが登録されています。同じ単語は上書きされます。</p><textarea id="yt" placeholder="include | in-（中に）+ clude（閉じる） | 「中に閉じ込める」→含む | exclude, conclude, close"></textarea><p class="mu" id="ym"></p><button class="btn" id="yg">追加する</button><button class="btn sec" id="yb">ホームへ</button>`;
@@ -262,7 +262,8 @@ const AFD={"pg":[["re-","再び・後ろに・強く",["re"]],["con-","共に・
 function afxB(){const wm=afxWm(),no=w=>{const o=wm[w];return o?(o.n||S.words.indexOf(o)+1):0},P=[],Sx=[],E=S.ety||{},by={};
  Object.keys(E).forEach(w=>{if(!wm[w])return;const m=String(E[w].a||'').match(/^([a-z]+)-?（([^）]*)）\s*\+\s*(.+)$/);if(m)(by[m[1]]=by[m[1]]||[]).push([no(w),w,m[1]+'-',m[2],m[3].replace(/（[^）]*）/g,'').trim()])});
  AFD.pg.forEach(g=>{const ws=[];g[2].forEach(f=>(by[f]||[]).forEach(x=>ws.push(x)));ws.sort((a,b)=>a[0]-b[0]);if(ws.length)P.push([g[0],g[1],ws])});
- AFD.s.forEach(g=>{const ws=[];g[3].split(' ').forEach(w=>{if(!wm[w])return;const f=g[2].slice().sort((a,b)=>b.length-a.length).find(x=>w.endsWith(x))||g[2][g[2].length-1];ws.push([no(w),w,f])});ws.sort((a,b)=>a[0]-b[0]);if(ws.length)Sx.push([g[0],g[1],ws])});
+ const sufE={};Object.keys(E).forEach(w=>{if(!wm[w])return;const m=String(E[w].a||'').match(/\+\s*-([a-z]+)\s*$/);if(m)sufE[w]=m[1]});
+ AFD.s.forEach(g=>{const ws=[];g[3].split(' ').forEach(w=>{if(!wm[w])return;const f=g[2].slice().sort((a,b)=>b.length-a.length).find(x=>w.endsWith(x))||g[2][g[2].length-1];ws.push([no(w),w,f])});Object.keys(sufE).forEach(w=>{if(g[2].includes(sufE[w])&&!ws.some(x=>x[1]===w))ws.push([no(w),w,sufE[w]])});ws.sort((a,b)=>a[0]-b[0]);if(ws.length)Sx.push([g[0],g[1],ws])});
  AFX={p:P,s:Sx}}
 const afxWm=()=>{const m={};S.words.forEach(w=>m[w.e.toLowerCase()]=w);return m};
 const afxM1=j=>String(j||'').split(/[；;]/)[0].replace(/（[^）]*）/g,'').replace(/\([^)]*\)/g,'').trim();
@@ -376,7 +377,7 @@ function wordList(){
   const wp=document.getElementById('wp'),wn=document.getElementById('wn'),ws=document.getElementById('ws');
   if(wp){wp.onclick=()=>{WLP--;draw();scrollTo(0,0)};wn.onclick=()=>{WLP++;draw();scrollTo(0,0)};ws.onchange=()=>{WLP=+ws.value;draw();scrollTo(0,0)}}}
  q.oninput=()=>{WLQ=q.value;draw()};draw()}
-function tabBar(a){return `<div class="tabs">${['5周学習','ランダム','例文練習','苦手','復習','記録','接辞','単語一覧'].map((t,i)=>`<button data-t="${i}" class="${i==a?'on':''}">${t}</button>`).join('')}</div>`}
+function tabBar(a){const N=['5周学習','ランダム','例文練習','苦手','復習','記録','接辞','単語一覧'],G=[['学習',[0,1,2]],['復習',[3,4]],['記録',[5]],['辞典',[7,6]]],g=G.findIndex(x=>x[1].includes(a)),sub=G[g][1];return `<div class="tabs">${G.map((x,k)=>`<button data-t="${x[1][0]}" class="${k==g?'on':''}">${x[0]}</button>`).join('')}</div>${sub.length>1?`<div class="tabs" style="margin-top:-4px">${sub.map(t=>`<button data-t="${t}" class="${t==a?'on':''}" style="font-size:13px;padding:6px 10px">${N[t]}</button>`).join('')}</div>`:''}`}
 function bindTabs(){app.querySelectorAll('.tabs button').forEach(el=>el.onclick=()=>{const t=+el.dataset.t;t==0?home():t==2?exCfg():t==3?weak():t==4?review():t==5?stats():t==6?afxList():t==7?wordList():rndCfg()})}
 function rndCfg(cap,tab){cap=cap||1900;tab=tab||1;window.RC=cap;window.RT=tab;
  const nums=S.words.map((w,i)=>w.n||i+1),hi=Math.min(cap,Math.max(...nums));
