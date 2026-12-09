@@ -335,7 +335,7 @@ function afxList(){
  document.getElementById('afq').onclick=()=>afxCfg()}
 function afxDetail(t,i){
  const a=(t?AFX.s:AFX.p)[i],wm=afxWm(),kind=t?'s':'p',ns=a[2].map(x=>x[0]);
- let h=`<div class="top"><button class="nv hm" id="adb">一覧へ</button><span class="ct">${t?'接尾辞':'接頭辞'}</span><span></span></div><div class="card" style="text-align:left"><div style="font-size:30px;font-weight:700">${esc(a[0])}</div><div style="margin-top:6px">${esc(a[1])}</div><div style="margin-top:8px;font-size:14px;color:var(--mu)">1900語のうち <b>${a[2].length}</b> 語で使われています（No.${Math.min(...ns)}〜${Math.max(...ns)}）</div></div><button class="btn" id="adq">この接辞で練習する</button>`;
+ let h=`<div class="top"><button class="nv hm" id="adb">一覧へ</button><span class="ct">${t?'接尾辞':'接頭辞'}</span><span></span></div><div class="card" style="text-align:left"><div style="font-size:30px;font-weight:700">${esc(a[0])}</div><div style="margin-top:6px">${esc(a[1])}</div><div style="margin-top:8px;font-size:14px;color:var(--mu)">${S.words.length}語のうち <b>${a[2].length}</b> 語で使われています（No.${Math.min(...ns)}〜${Math.max(...ns)}）</div></div><button class="btn" id="adq">この接辞で練習する</button>`;
  a[2].forEach(x=>{const w=wm[x[1]],ex=kind==='p'?`${esc(x[2])}（${esc(x[3])}）＋ ${esc(x[4])}`:'';
   h+=`<div class="wk"><div class="wh"><b>No.${x[0]}　${afxHl(kind,x[1],x[2])}</b><span style="color:var(--mu);font-size:13px">${w?esc(afxM1(w.j)):''}</span></div>${ex?`<div style="font-size:13px;color:var(--mu);margin-top:2px">${ex}</div>`:''}</div>`});
  app.innerHTML=h;
@@ -793,7 +793,7 @@ function importBook(txt){
  const mine=(S.words||[]).filter(x=>x.my),old=(S.words||[]).filter(x=>!x.my);
  const same=old.length===w.length&&old[0]&&old[0].e===w[0].e&&old[old.length-1].e===w[w.length-1].e;
  {const exo=S.ex||{},exjo=S.exj||{},etyo=S.ety||{};let mx=Math.max(0,...w.map(x=>x.n||0));mine.forEach(x=>{const k=x.e.toLowerCase();if(seen.has(k))return;seen.add(k);w.push({...x,n:++mx});if(exo[k]&&!ex[k]){ex[k]=exo[k];exj[k]=exjo[k]||''}if(etyo[k]&&!ety[k])ety[k]=etyo[k]})}
- S={...S,words:w,prog:same?(S.prog||{}):{},ex,exj,ety,svg:S.svg||{},bookV:BOOKV};save();return w.length}
+ S={...S,words:w,prog:same?(S.prog||{}):{},cnt:old.length&&!same?{}:(S.cnt||{}),srs:old.length&&!same?{}:(S.srs||{}),ex,exj,ety,svg:S.svg||{},bookV:BOOKV};save();return w.length}
 const BOOKV=3;
 async function unlock(manual){
  if(!A)return 'auth';
@@ -836,6 +836,7 @@ async function fromHash(){const h=new URLSearchParams(location.hash.slice(1));
  try{const u=await(await fetch(SB+'/auth/v1/user',{headers:sbH(t)})).json();if(!u.id)return false;
   A={t,r,exp:Date.now()+(+h.get('expires_in')||3600)*1000,id:u.id,email:u.email};try{localStorage.setItem(AUTHK,JSON.stringify(A))}catch(e){}
   history.replaceState(null,'',location.pathname+location.search);return true}catch(e){return false}}
+if((S.words||[]).length&&S.words[0].e==='create'&&S.words[1]&&S.words[1].e==='increase'){S={...S,words:[],ex:{},exj:{},ety:{},svg:{},emo:{},prog:{},cnt:{},srs:{},bookV:0};save()}
 home();
 (async()=>{
  const f=await fromHash();
