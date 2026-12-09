@@ -59,7 +59,7 @@ function setFor(b,r){const m=P(b).m,g=(i,k)=>(m[i]||[])[k],a=ids(b);
 const DESC=['','全体を確認して、◯△✕に仕分けます。','1周目で△✕だった単語を復習します。','2周目で△✕だった単語を、もう一度復習します。','3周目で✕だった単語だけを復習します。','1〜4周目で△か✕が一度でもついた単語を総復習します。'];
 
 function home(){
- if(!S.words.length)return imp();
+ if(!S.words.length)return A?acct('購入コードを入力すると、単語帳が入ります。'):welcome();
  let h=`<h1>コクタン</h1>${tabBar(0)}<p class="mu">全${S.words.length}語・${B}語ずつ5周</p>`;
  h+=`<input id="sq" type="search" placeholder="単語を検索（英語・日本語・No.）" autocomplete="off" style="width:100%;box-sizing:border-box;padding:12px;border:1px solid var(--ln);border-radius:12px;background:var(--card);color:var(--fg);font:inherit;margin-bottom:8px"><div id="sr"></div><div id="hl"><div class="chips"><button class="chip${S.dir==='je'?'':' on'}" data-d="ej">英語→日本語</button><button class="chip${S.dir==='je'?' on':''}" data-d="je">日本語→英語</button></div>`;
  {const dn=dueList().length;if(dn)h+=`<button class="btn" id="rvb">今日の復習 ${dn}語</button>`}
@@ -75,8 +75,11 @@ function home(){
  const r=document.getElementById('rst');let armed=false;
  r.onclick=()=>{if(!armed){armed=true;r.textContent='もう一度タップで確定';return}S.prog={};save();home()}}
 
+function welcome(){
+ app.innerHTML=`<h1>コクタン</h1><p class="mu">はじめに、ログインしてください。購入コードを入力すると、単語帳が自動で入ります。</p><div class="card" style="text-align:left"><b>ホーム画面に追加したとき</b><p class="mu">ブラウザで開いたときと、ホーム画面のアプリから開いたときでは、データが別々に保存されます。ホーム画面のアプリでも、同じアカウントでログインすれば、単語や進捗が戻って続きから使えます。</p></div><button class="btn" id="wl">ログイン</button><button class="btn sec" id="wu">新規登録（購入コードを使う）</button><button class="ghost" id="wm">自分で単語を貼り付けて使う</button>`;
+ document.getElementById('wl').onclick=()=>acct('','in');document.getElementById('wu').onclick=()=>acct('','up');document.getElementById('wm').onclick=imp}
 function imp(){
- app.innerHTML=`<h1>単語を入れる</h1><p class="mu">1行に1語、「英単語 タブまたはカンマ 意味」の形で貼り付けます。先頭に番号がついた3列（No.・英単語・意味）もそのまま使えます。<b>例文（英単語 | 用法: 例文 | 訳）や語源（英単語 | 構成 | 解説 | 仲間）の行を同じ欄に混ぜて貼っても、自動で振り分けて読み込みます。</b>イラスト（英単語 | &lt;svg…&gt;）の行も混ぜて貼れます。範囲の指定は単語にだけ使われます。</p><div class="card" style="text-align:left"><b>いちばん簡単：ファイルから一括で読み込む</b><p class="mu">「Target1900 全部入り 単語例文語源.txt」を選ぶだけで、単語・例文・語源がまとめて入ります。</p><input type="file" id="fi" accept=".txt,text/plain"></div><textarea id="ta" placeholder="abandon,捨てる&#10;ability,能力"></textarea><div class="rg">使う範囲：No.<input id="r1" type="number" min="1" placeholder="最初"> 〜 <input id="r2" type="number" min="1" placeholder="最後"></div><p class="mu" id="msg"></p><button class="btn" id="go">読み込む</button>${S.words.length?'<button class="btn sec" id="bk">キャンセル</button>':''}<button class="ghost" id="smp">サンプル10語で試す</button>`;
+ app.innerHTML=`<h1>単語を入れる</h1><p class="mu">1行に1語、「英単語 タブまたはカンマ 意味」の形で貼り付けます。先頭に番号がついた3列（No.・英単語・意味）もそのまま使えます。<b>例文（英単語 | 用法: 例文 | 訳）や語源（英単語 | 構成 | 解説 | 仲間）の行を同じ欄に混ぜて貼っても、自動で振り分けて読み込みます。</b>イラスト（英単語 | &lt;svg…&gt;）の行も混ぜて貼れます。範囲の指定は単語にだけ使われます。</p><div class="card" style="text-align:left"><b>いちばん簡単：ファイルから一括で読み込む</b><p class="mu">単語・例文・語源が入った、コクタンの単語帳のテキストファイルを選ぶだけで、まとめて入ります。</p><input type="file" id="fi" accept=".txt,text/plain"></div><textarea id="ta" placeholder="abandon,捨てる&#10;ability,能力"></textarea><div class="rg">使う範囲：No.<input id="r1" type="number" min="1" placeholder="最初"> 〜 <input id="r2" type="number" min="1" placeholder="最後"></div><p class="mu" id="msg"></p><button class="btn" id="go">読み込む</button><button class="btn sec" id="bk">${S.words.length?'キャンセル':'戻る'}</button><button class="ghost" id="smp">サンプル10語で試す</button>`;
  const fi=document.getElementById('fi');fi.onchange=()=>{const f=fi.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{ta.value=rd.result;document.getElementById('go').click()};rd.readAsText(f,'utf-8')};
  const ta=document.getElementById('ta'),msg=document.getElementById('msg'),r1=document.getElementById('r1'),r2=document.getElementById('r2');
  const parse=txt=>txt.split(/\r?\n/).map(l=>l.match(/^\s*(?:(\d+)\s*[\t,|]\s*(?=[^\t,|]+[\t,|]))?([^\t,|]+?)\s*[\t,|]\s*(.+?)\s*$/)).filter(Boolean).map(m=>({n:m[1]?+m[1]:0,e:m[2],j:m[3]}));
@@ -271,7 +274,7 @@ const AX0=()=>Object.keys(S.ety||{}).length>0;
 function afxList(){
  afxB();const L=AT?AFX.s:AFX.p,chip=(v,l)=>`<button class="chip${AT==v?' on':''}" data-v="${v}">${l}</button>`;
  let h=`<h1>コクタン</h1>${tabBar(6)}<p class="mu">単語の頭（接頭辞）と終わり（接尾辞）のパターンです。タップすると、その接辞を使っている単語と No. が見られます。</p><div class="chips">${chip(0,'接頭辞（'+AFX.p.length+'）')}${chip(1,'接尾辞（'+AFX.s.length+'）')}</div><button class="btn" id="afq">接辞で意味を推測する練習</button>`;
- if(!AX0())h+=`<div class="card" style="text-align:left"><b>語源データがまだ入っていません</b><p class="mu">接頭辞の一覧は、登録した語源データ（629語ぶん）から作られます。下のボタンから「Target1900 語源」のテキストを貼り付けると表示されます。</p><button class="btn" id="aei">語源データを追加する</button></div>`;
+ if(!AX0())h+=`<div class="card" style="text-align:left"><b>語源データがまだ入っていません</b><p class="mu">接頭辞の一覧は、登録した語源データから作られます。語源データを追加すると表示されます。</p><button class="btn" id="aei">語源データを追加する</button></div>`;
  L.forEach((a,i)=>h+=`<button class="row" data-i="${i}"><span><b>${esc(a[0])}</b><small>${esc(a[1])}</small></span><em>${a[2].length}語</em></button>`);
  app.innerHTML=h;bindTabs();const ae=document.getElementById('aei');if(ae)ae.onclick=etyImp;
  app.querySelectorAll('.chips .chip').forEach(b=>b.onclick=()=>{AT=+b.dataset.v;afxList()});
