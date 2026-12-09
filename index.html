@@ -327,9 +327,9 @@ const AX0=()=>Object.keys(S.ety||{}).length>0;
 function afxList(){
  afxB();const L=AT?AFX.s:AFX.p,chip=(v,l)=>`<button class="chip${AT==v?' on':''}" data-v="${v}">${l}</button>`;
  let h=`<h1>コクタン</h1>${tabBar(6)}<p class="mu">単語の頭（接頭辞）と終わり（接尾辞）のパターンです。タップすると、その接辞を使っている単語と No. が見られます。</p><div class="chips">${chip(0,'接頭辞（'+AFX.p.length+'）')}${chip(1,'接尾辞（'+AFX.s.length+'）')}</div><button class="btn" id="afq">接辞で意味を推測する練習</button>`;
- if(!AX0())h+=`<div class="card" style="text-align:left"><b>語源データがまだ入っていません</b><p class="mu">接頭辞の一覧は、登録した語源データから作られます。語源データを追加すると表示されます。</p><button class="btn" id="aei">語源データを追加する</button></div>`;
+ if(!AX0())h+=`<div class="card" style="text-align:left"><b>接頭辞のデータがまだ入っていません</b><p class="mu">ログインして、下のボタンで単語帳を取り込み直すと、接頭辞・接尾辞の一覧が入ります。</p><button class="btn" id="aei">単語帳を取り込み直す</button></div>`;
  L.forEach((a,i)=>h+=`<button class="row" data-i="${i}"><span><b>${esc(a[0])}</b><small>${esc(a[1])}</small></span><em>${a[2].length}語</em></button>`);
- app.innerHTML=h;bindTabs();const ae=document.getElementById('aei');if(ae)ae.onclick=etyImp;
+ app.innerHTML=h;bindTabs();const ae=document.getElementById('aei');if(ae)ae.onclick=async()=>{if(!A){acct('ログインすると、単語帳と接頭辞のデータが入ります。');return}ae.textContent='取り込んでいます…';ae.disabled=true;const u=await unlock(true);if(u==='loaded')await push();else alert(UMSG[u]||'取り込めませんでした。');afxList()};
  app.querySelectorAll('.chips .chip').forEach(b=>b.onclick=()=>{AT=+b.dataset.v;afxList()});
  app.querySelectorAll('.row').forEach(b=>b.onclick=()=>afxDetail(AT,+b.dataset.i));
  document.getElementById('afq').onclick=()=>afxCfg()}
@@ -656,19 +656,6 @@ const IDSTAR=new Set(["give up","pick up","bring up","set up","find out","carry 
 const IDF=[];IDM.forEach((g,gi)=>g.v.forEach(it=>IDF.push({g:gi,p:it[0],vb:it[1],vi:it[2],pt:it[3],m:it[4],en:it[5],ja:it[6],st:IDSTAR.has(it[0])})));
 const idPart=x=>IDM[x.g].k===''?x.pt:IDM[x.g].t+'＝'+x.pt;
 const idBrk=x=>`<div style="margin:6px 0">${x.vb?`<span style="background:var(--ac);padding:1px 8px;border-radius:6px;font-weight:700;color:var(--acf)">${esc(x.vb)}＝${esc(x.vi)}</span> ＋ `:''}<span style="border:2px solid var(--ac);padding:0 8px;border-radius:6px;font-weight:700;color:var(--fg)">${esc(idPart(x))}</span></div>`;
-const IDIRR={give:'gave given',take:'took taken',make:'made',get:'got gotten',go:'went gone',come:'came',run:'ran',put:'put',set:'set',let:'let',cut:'cut',hold:'held',keep:'kept',bring:'brought',think:'thought',find:'found',see:'saw seen',stand:'stood',break:'broke broken',throw:'threw thrown',pay:'paid',lead:'led',hear:'heard',catch:'caught',show:'shown',grow:'grew grown',be:'am is are was were been being',shut:'shut',deal:'dealt',write:'wrote written',lose:'lost',speak:'spoke',wake:'woke',begin:'began begun'};
-function idVar(w){w=w.toLowerCase();const s=new Set([w,w+'s',w+'es',w+'ed',w+'d',w+'ing']),l=w[w.length-1];s.add(w+l+'ed');s.add(w+l+'ing');if(w.endsWith('e'))s.add(w.slice(0,-1)+'ing');if(w.endsWith('y')){s.add(w.slice(0,-1)+'ies');s.add(w.slice(0,-1)+'ied')}(IDIRR[w]||'').split(' ').forEach(z=>z&&s.add(z));return[...s]}
-function idCloze(x){
- const segs=x.p.replace(/\s+-ing$/,'').replace(/\s+[AB]$/,'').split(/\s+[AB]\s+/),W="[\\w'-]+";
- const tok=(t,f)=>t==="one's"?"(?:my|your|his|her|our|their|one's)":(f?'(?:'+idVar(t).join('|')+')':t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
- const parts=segs.map((sg,si)=>{const t=sg.split(/\s+/);const first=si===0&&x.vb;
-  let r=tok(t[0],first);if(t.length>1){r+=(first?'(?:\\s+'+W+'){0,2}':'')+'\\s+'+t.slice(1).map(z=>tok(z,false)).join('\\s+')}
-  return '('+r+')'});
- const mid='(\\s+'+W+'(?:\\s+'+W+'){0,3}\\s+)';
- const re=new RegExp('\\b'+parts.join(mid)+'\\b','i');
- if(!re.test(x.en))return null;
- return x.en.replace(re,(...a)=>{const g=a.slice(1,1+parts.length*2-1);return g.map((v,i)=>{if(i%2)return v;if(i===0&&x.vb){const w=v.trim().split(/\s+/),n=segs[0].split(/\s+/).length-1,ins=w.slice(1,w.length-n);return ins.length?'_____ '+ins.join(' ')+' _____':'_____'}return '_____'}).join('')})}
-IDF.forEach(x=>{x.cz=idCloze(x)});
 function idm(k){
  k=k==null?(window.IK||0):k;window.IK=k;const g=IDM[k],op=!!window.IO;
  const list=IDF.filter(x=>x.g===k).map((x,i)=>`<div class="wk${op?' open':''}" style="cursor:pointer"><div class="wh"><b style="font-size:18px">${x.st?'★ ':''}${esc(x.p)}</b><span style="color:var(--mu);font-size:12px">タップで意味</span></div><div class="wm hid">${idBrk(x)}<div style="font-size:17px;font-weight:700;color:var(--fg)">→ ${esc(x.m)}</div><div style="margin-top:6px;color:var(--fg)">${esc(x.en)}</div><div>${esc(x.ja)}</div></div></div>`).join('');
@@ -681,7 +668,7 @@ let IQ=null;
 function idCfg(mode){
  window.IMODE=mode;const sel=window.ISEL||(window.ISEL=new Set(IDM.map((g,i)=>i)));const cnt=window.ICNT||10,dir=window.IDIR||'pm',so=!!window.ISTAR;
  const chip=(on,id,t)=>`<button class="chip${on?' on':''}" ${id}>${t}</button>`;
- app.innerHTML=`<h1>コクタン</h1>${tabBar(mode==='q'?9:10)}<p class="mu">${mode==='q'?'熟語の意味を4択で答えます。':'例文の空欄に入る熟語を4択で答えます。'}</p><b style="font-size:14px">範囲（前置詞）</b><div class="chips">${IDM.map((g,i)=>chip(sel.has(i),'data-g="'+i+'"',esc(g.t))).join('')}</div><div class="chips">${chip(0,'id="iga"','すべて選ぶ／解除')}${chip(so,'id="ist"','★だけ')}</div>${mode==='q'?`<b style="font-size:14px">出し方</b><div class="chips">${chip(dir==='pm','data-d="pm"','熟語 → 意味')}${chip(dir==='mp','data-d="mp"','意味 → 熟語')}</div>`:''}<b style="font-size:14px">問題数</b><div class="chips">${[10,20,30].map(n=>chip(cnt===n,'data-n="'+n+'"',n+'問')).join('')}</div><p class="mu" id="icm"></p><button class="btn" id="igo">始める</button>`;
+ app.innerHTML=`<h1>コクタン</h1>${tabBar(mode==='q'?9:10)}<p class="mu">${mode==='q'?'熟語を見て、意味が言えるか（または意味から熟語が言えるか）を確認します。答えは自分で考えてから見て、◯か✕を選びます。':'例文を見て、日本語に訳せるかを確認します。答えは自分で考えてから見て、◯か✕を選びます。'}</p><b style="font-size:14px">範囲（前置詞）</b><div class="chips">${IDM.map((g,i)=>chip(sel.has(i),'data-g="'+i+'"',esc(g.t))).join('')}</div><div class="chips">${chip(0,'id="iga"','すべて選ぶ／解除')}${chip(so,'id="ist"','★だけ')}</div>${mode==='q'?`<b style="font-size:14px">出し方</b><div class="chips">${chip(dir==='pm','data-d="pm"','熟語 → 意味')}${chip(dir==='mp','data-d="mp"','意味 → 熟語')}</div>`:''}<b style="font-size:14px">問題数</b><div class="chips">${[10,20,30].map(n=>chip(cnt===n,'data-n="'+n+'"',n+'問')).join('')}</div><p class="mu" id="icm"></p><button class="btn" id="igo">始める</button>`;
  bindTabs();
  app.querySelectorAll('.chip[data-g]').forEach(b=>b.onclick=()=>{const i=+b.dataset.g;sel.has(i)?sel.delete(i):sel.add(i);idCfg(mode)});
  document.getElementById('iga').onclick=()=>{if(sel.size===IDM.length)sel.clear();else IDM.forEach((g,i)=>sel.add(i));idCfg(mode)};
@@ -689,31 +676,23 @@ function idCfg(mode){
  app.querySelectorAll('.chip[data-n]').forEach(b=>b.onclick=()=>{window.ICNT=+b.dataset.n;idCfg(mode)});
  app.querySelectorAll('.chip[data-d]').forEach(b=>b.onclick=()=>{window.IDIR=b.dataset.d;idCfg(mode)});
  document.getElementById('igo').onclick=()=>{
-  const pool=IDF.filter(x=>sel.has(x.g)&&(!so||x.st)&&(mode==='q'||x.cz));
-  if(pool.length<4){document.getElementById('icm').textContent='その範囲では熟語が足りません。範囲を広げてください。';return}
+  const pool=IDF.filter(x=>sel.has(x.g)&&(!so||x.st));
+  if(pool.length<1){document.getElementById('icm').textContent='その範囲に熟語がありません。範囲を選び直してください。';return}
   idStart(mode,shuffle(pool.slice()).slice(0,cnt),dir)}}
 function idStart(mode,list,dir){IQ={mode,dir:dir||'pm',list,pos:0,ok:0,ng:[]};idAsk()}
 function idAsk(){
- const q=IQ,x=q.list[q.pos],mode=q.mode,pm=mode==='q'&&q.dir==='pm';
- const txt=y=>mode==='q'&&q.dir==='pm'?y.m:y.p;
- const right=txt(x);let opts=[x];const seen=new Set([right]);
- const same=shuffle(IDF.filter(y=>y!==x&&y.g===x.g)),other=shuffle(IDF.filter(y=>y!==x&&y.g!==x.g));
- for(const y of same.concat(other)){if(opts.length>=4)break;if(seen.has(txt(y))||(mode==='x'&&!y.cz&&0))continue;seen.add(txt(y));opts.push(y)}
- opts=shuffle(opts);
- const prompt=mode==='x'?`<div style="font-size:20px;font-weight:700;line-height:1.6;text-align:left">${esc(x.cz)}</div><div class="mu" style="text-align:left;margin:8px 0 0">${esc(x.ja)}</div>`:pm?`<div class="word" style="font-size:32px">${esc(x.p)}</div>`:`<div class="mean" style="margin:0;font-size:22px">${esc(x.m)}</div>`;
- app.innerHTML=`<div class="top"><button class="nv hm" id="iqh">やめる</button><span class="ct">${q.pos+1} / ${q.list.length}</span><span></span></div><div class="bar"><i style="width:${q.pos/q.list.length*100}%"></i></div><div class="card" style="padding:22px 16px">${prompt}</div><div id="iop">${opts.map((y,i)=>`<button class="btn sec" data-i="${i}" style="text-align:left;font-size:16px;min-height:52px;padding:10px 14px;margin:8px 0">${esc(txt(y))}</button>`).join('')}</div><div id="ifb"></div>`;
+ const q=IQ,x=q.list[q.pos],mode=q.mode,pm=mode==='q'&&q.dir==='pm',last=q.pos+1>=q.list.length;
+ const front=mode==='x'?`<div class="mu" style="margin:0 0 8px;text-align:left">この例文を日本語に訳してみよう</div><div style="font-size:21px;font-weight:700;line-height:1.6;text-align:left">${esc(x.en)}</div>`:pm?`<div class="mu" style="margin:0 0 6px">意味は？</div><div class="word" style="font-size:32px">${x.st?'★ ':''}${esc(x.p)}</div>`:`<div class="mu" style="margin:0 0 6px">英語の熟語は？</div><div class="mean" style="margin:0;font-size:22px">${esc(x.m)}</div>`;
+ const back=`<div style="border-top:1px solid var(--ln);margin-top:14px;padding-top:12px;text-align:left"><div style="font-size:19px;font-weight:700">${mode==='x'?esc(x.ja):pm?esc(x.m):esc(x.p)}</div>${mode==='x'?`<div style="margin-top:6px"><b>${x.st?'★ ':''}${esc(x.p)}</b>　${esc(x.m)}</div>`:''}${idBrk(x)}${mode==='x'?'':`<div>${esc(x.en)}</div><div class="mu" style="margin:2px 0 0">${esc(x.ja)}</div>`}</div>`;
+ const okL=mode==='q'&&q.dir==='mp'?'言えた':'訳せた',ngL=mode==='q'&&q.dir==='mp'?'言えなかった':'訳せなかった';
+ app.innerHTML=`<div class="top"><button class="nv hm" id="iqh">やめる</button><span class="ct">${q.pos+1} / ${q.list.length}</span><span></span></div><div class="bar"><i style="width:${q.pos/q.list.length*100}%"></i></div><div class="card" style="padding:22px 16px">${front}<div id="ibk" style="display:none">${back}</div></div><button class="btn" id="ish">答えを見る</button><div id="ijg" style="display:none"><p class="mu" style="margin:4px 0">自分で答えを考えてから、正直に選ぼう。</p><button class="btn" id="iok">◯ ${okL}</button><button class="btn ng" id="ing">✕ ${ngL}</button></div>`;
  document.getElementById('iqh').onclick=()=>idm();
- const bs=[...app.querySelectorAll('#iop button')];
- bs.forEach(b=>b.onclick=()=>{
-  const y=opts[+b.dataset.i],ok=y===x;ok?q.ok++:q.ng.push(x);
-  bs.forEach((c,i)=>{c.disabled=true;if(opts[i]===x){c.style.background='var(--ok)';c.style.color='#fff';c.style.borderColor='var(--ok)'}else if(c===b){c.style.background='var(--ng)';c.style.color='#fff';c.style.borderColor='var(--ng)'}});
-  const last=q.pos+1>=q.list.length;
-  document.getElementById('ifb').innerHTML=`<div class="card" style="text-align:left;padding:14px"><b style="font-size:18px;color:${ok?'var(--ok)':'var(--ng)'}">${ok?'◯ 正解':'✕ 不正解'}</b><div style="margin-top:6px"><b>${x.st?'★ ':''}${esc(x.p)}</b>　${esc(x.m)}</div>${idBrk(x)}<div>${esc(x.en)}</div><div class="mu" style="margin:2px 0 0">${esc(x.ja)}</div></div><button class="btn" id="inx">${last?'結果を見る':'次へ'}</button>`;
-  document.getElementById('inx').onclick=()=>{q.pos++;last?idEnd():idAsk()};
-  document.getElementById('inx').scrollIntoView({block:'nearest'})})}
+ document.getElementById('ish').onclick=()=>{document.getElementById('ibk').style.display='block';document.getElementById('ish').style.display='none';document.getElementById('ijg').style.display='block';document.getElementById('ijg').scrollIntoView({block:'nearest'})};
+ const nx=ok=>{ok?q.ok++:q.ng.push(x);q.pos++;last?idEnd():idAsk()};
+ document.getElementById('iok').onclick=()=>nx(true);document.getElementById('ing').onclick=()=>nx(false)}
 function idEnd(){
- const q=IQ,n=q.list.length;
- app.innerHTML=`<h1>結果</h1><div class="stat"><div class="o">${q.ok}<small>正解</small></div><div class="x">${q.ng.length}<small>不正解</small></div><div>${Math.round(q.ok/n*100)}%<small>正答率</small></div></div>${q.ng.length?`<h2>間違えた熟語</h2>`+q.ng.map(x=>`<div class="wk"><b>${esc(x.p)}</b>　${esc(x.m)}</div>`).join('')+`<button class="btn" id="irt">間違えた熟語だけもう一度</button>`:'<p class="mu">全問正解です！</p>'}<button class="btn sec" id="ire">範囲を選び直す</button>`;
+ const q=IQ,n=q.list.length,mp=q.mode==='q'&&q.dir==='mp',okL=mp?'言えた':'訳せた',ngL=mp?'言えなかった':'訳せなかった';
+ app.innerHTML=`<h1>結果</h1><div class="stat"><div class="o">${q.ok}<small>${okL}</small></div><div class="x">${q.ng.length}<small>${ngL}</small></div><div>${Math.round(q.ok/n*100)}%<small>できた率</small></div></div>${q.ng.length?`<h2>${ngL}熟語</h2>`+q.ng.map(x=>`<div class="wk"><b>${esc(x.p)}</b>　${esc(x.m)}</div>`).join('')+`<button class="btn" id="irt">${ngL}ものだけもう一度</button>`:'<p class="mu">全部できました！</p>'}<button class="btn sec" id="ire">範囲を選び直す</button>`;
  const r=document.getElementById('irt');if(r)r.onclick=()=>idStart(q.mode,shuffle(q.ng.slice()),q.dir);
  document.getElementById('ire').onclick=()=>idCfg(q.mode)}
 function resetAsk(){
@@ -815,12 +794,12 @@ function importBook(txt){
  const same=old.length===w.length&&old[0]&&old[0].e===w[0].e&&old[old.length-1].e===w[w.length-1].e;
  {const exo=S.ex||{},exjo=S.exj||{},etyo=S.ety||{};let mx=Math.max(0,...w.map(x=>x.n||0));mine.forEach(x=>{const k=x.e.toLowerCase();if(seen.has(k))return;seen.add(k);w.push({...x,n:++mx});if(exo[k]&&!ex[k]){ex[k]=exo[k];exj[k]=exjo[k]||''}if(etyo[k]&&!ety[k])ety[k]=etyo[k]})}
  S={...S,words:w,prog:same?(S.prog||{}):{},ex,exj,ety,svg:S.svg||{},bookV:BOOKV};save();return w.length}
-const BOOKV=2;
+const BOOKV=3;
 async function unlock(manual){
  if(!A)return 'auth';
  let r;try{r=await rpcCall('my_access',{d:devId()})}catch(e){return 'net'}
  if(r.status!=='ok')return r.status;
- if(!manual&&S.bookV===BOOKV&&(S.words||[]).length>=1000)return 'ok';
+ if(!manual&&S.bookV===BOOKV&&(S.words||[]).length>=1000&&Object.keys(S.ety||{}).length>=100)return 'ok';
  let buf;try{const x=await fetch('wb.enc?v='+Date.now(),{cache:'no-store'});if(!x.ok)throw 0;buf=await x.arrayBuffer()}catch(e){return 'nofile'}
  try{importBook(await decBook(r.key,buf))}catch(e){return 'bad'}
  return 'loaded'}
