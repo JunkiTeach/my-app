@@ -664,6 +664,18 @@ function idm(k){
  app.querySelectorAll('.chip[data-k]').forEach(b=>b.onclick=()=>idm(+b.dataset.k));
  document.getElementById('ida').onclick=()=>{window.IO=!op;idm(k)};
  app.querySelectorAll('.wk').forEach(el=>el.onclick=()=>el.classList.toggle('open'))}
+function idList(){
+ const so=!!window.ILS;
+ app.innerHTML=`<h1>コクタン</h1>${tabBar(11)}<p class="mu">熟語の一覧です（アルファベット順）。熟語をタップすると、イメージの内訳と例文が開きます。</p><input id="ilq" type="search" placeholder="熟語・意味で検索" autocomplete="off" value="${esc(window.ILQ||'')}" style="width:100%;box-sizing:border-box;padding:12px;border:1px solid var(--ln);border-radius:12px;background:var(--card);color:var(--fg);font:inherit;margin-bottom:8px"><div class="chips"><button class="chip${so?' on':''}" id="ils">★だけ</button><span class="mu" id="iln" style="margin:6px 4px"></span></div><div id="ilr"></div>`;
+ bindTabs();
+ const draw=()=>{const q=(document.getElementById('ilq').value||'').trim().toLowerCase();window.ILQ=q;
+  const rows=IDF.filter(x=>(!window.ILS||x.st)&&(!q||x.p.toLowerCase().includes(q)||x.m.includes(q)||x.en.toLowerCase().includes(q)||x.ja.includes(q))).sort((a,b)=>a.p.replace(/^be /,'').localeCompare(b.p.replace(/^be /,'')));
+  document.getElementById('iln').textContent=rows.length+'熟語';
+  document.getElementById('ilr').innerHTML=rows.map(x=>`<div class="wk" style="cursor:pointer"><div class="wh"><b style="font-size:17px">${x.st?'★ ':''}${esc(x.p)}</b><span style="color:var(--mu);font-size:12px">${esc(IDM[x.g].t)}</span></div><div class="wm" style="display:block;margin-top:2px;color:var(--fg)">${esc(x.m)}</div><div class="wm hid">${idBrk(x)}<div style="color:var(--fg)">${esc(x.en)}</div><div>${esc(x.ja)}</div></div></div>`).join('')||'<p class="mu">見つかりませんでした。</p>';
+  document.querySelectorAll('#ilr .wk').forEach(el=>el.onclick=()=>el.classList.toggle('open'))};
+ document.getElementById('ilq').oninput=draw;
+ document.getElementById('ils').onclick=()=>{window.ILS=!window.ILS;idList()};
+ draw()}
 let IQ=null;
 function idCfg(mode){
  window.IMODE=mode;const sel=window.ISEL||(window.ISEL=new Set(IDM.map((g,i)=>i)));const cnt=window.ICNT||10,dir=window.IDIR||'pm',so=!!window.ISTAR;
@@ -703,8 +715,8 @@ function resetAsk(){
  go.onclick=()=>{if(!ck.checked)return;S.prog={};save();home()};
  document.getElementById('rno').onclick=home}
 
-function tabBar(a){const N=['5周学習','ランダム','例文練習','苦手','復習','記録','接辞','単語一覧','前置詞別','ランダム','例文練習'],G=[['学習',[0,1,2]],['復習',[4,3]],['熟語',[8,9,10]],['辞典',[7,6]],['記録',[5]]],g=G.findIndex(x=>x[1].includes(a)),sub=G[g][1];return `<div class="tabs">${G.map((x,k)=>`<button data-t="${x[1][0]}" class="${k==g?'on':''}">${x[0]}</button>`).join('')}</div>${sub.length>1?`<div class="subtabs">${sub.map(t=>`<button data-t="${t}" class="${t==a?'on':''}">${N[t]}</button>`).join('')}</div>`:''}`}
-function bindTabs(){app.querySelectorAll('.tabs button,.subtabs button').forEach(el=>el.onclick=()=>{const t=+el.dataset.t;t==0?home():t==2?exCfg():t==3?weak():t==4?review():t==5?stats():t==6?afxList():t==7?wordList():t==8?idm():t==9?idCfg('q'):t==10?idCfg('x'):rndCfg()})}
+function tabBar(a){const N=['5周学習','ランダム','例文練習','苦手','復習','記録','接辞','単語一覧','前置詞別','ランダム','例文練習','一覧'],G=[['学習',[0,1,2]],['復習',[4,3]],['熟語',[8,11,9,10]],['辞典',[7,6]],['記録',[5]]],g=G.findIndex(x=>x[1].includes(a)),sub=G[g][1];return `<div class="tabs">${G.map((x,k)=>`<button data-t="${x[1][0]}" class="${k==g?'on':''}">${x[0]}</button>`).join('')}</div>${sub.length>1?`<div class="subtabs">${sub.map(t=>`<button data-t="${t}" class="${t==a?'on':''}">${N[t]}</button>`).join('')}</div>`:''}`}
+function bindTabs(){app.querySelectorAll('.tabs button,.subtabs button').forEach(el=>el.onclick=()=>{const t=+el.dataset.t;t==0?home():t==2?exCfg():t==3?weak():t==4?review():t==5?stats():t==6?afxList():t==7?wordList():t==8?idm():t==11?idList():t==9?idCfg('q'):t==10?idCfg('x'):rndCfg()})}
 function rndCfg(cap,tab){cap=cap||1900;tab=tab||1;window.RC=cap;window.RT=tab;
  const nums=S.words.map((w,i)=>w.n||i+1),hi=Math.min(cap,Math.max(...nums));
  app.innerHTML=`<h1>コクタン</h1>${tabBar(tab)}<p class="mu">下の欄で出題範囲を自由に選べます（例：1〜40、400〜500）。5周の進捗には影響しません。</p><div class="rg">出題範囲：No.<input id="ra" type="number" value="1"> 〜 <input id="rb" type="number" value="${hi}"></div><div class="rg">問題数：<input id="rc" type="number" value="50"> 問</div><p class="mu" id="rm"></p><button class="btn" id="rgo">始める</button><button class="btn sec" id="rh">ホームへ</button>`;
@@ -787,14 +799,16 @@ function importBook(txt){
  L.forEach(l=>{if(l.includes('<svg'))return;const c=(l.match(/\|/g)||[]).length;if(l.includes('\t')||c<2)wl.push(l);else if(c>=3)tl.push(l);else xl.push(l)});
  const seen=new Set(),w=wl.map(l=>l.match(/^\s*(?:(\d+)\s*[\t,|]\s*(?=[^\t,|]+[\t,|]))?([^\t,|]+?)\s*[\t,|]\s*(.+?)\s*$/)).filter(Boolean).map(m=>({n:m[1]?+m[1]:0,e:m[2],j:m[3]})).filter(x=>{const k=x.e.toLowerCase();if(seen.has(k))return false;seen.add(k);return true});
  if(!w.length)throw new Error('単語帳の中身を読み取れませんでした。');
+ const drop=new Set(w.splice(BOOKCAP).map(x=>x.e.toLowerCase()));
  const ex={},exj={},ety={};
  xl.forEach(l=>{const q=l.split('|');if(q.length<2)return;const e=q[0].trim().toLowerCase(),t=q[1].trim();if(!e||!t)return;ex[e]=t;exj[e]=q.slice(2).join('|').trim()});
  tl.forEach(l=>{const q=l.split('|').map(x=>x.trim());if(q.length<2||!q[0])return;ety[q[0].toLowerCase()]={a:q[1],b:q[2]||'',c:q[3]||''}});
+ drop.forEach(k=>{delete ex[k];delete exj[k];delete ety[k]});
  const mine=(S.words||[]).filter(x=>x.my),old=(S.words||[]).filter(x=>!x.my);
- const same=old.length===w.length&&old[0]&&old[0].e===w[0].e&&old[old.length-1].e===w[w.length-1].e;
+ const same=old.length>0&&old[0].e===w[0].e;
  {const exo=S.ex||{},exjo=S.exj||{},etyo=S.ety||{};let mx=Math.max(0,...w.map(x=>x.n||0));mine.forEach(x=>{const k=x.e.toLowerCase();if(seen.has(k))return;seen.add(k);w.push({...x,n:++mx});if(exo[k]&&!ex[k]){ex[k]=exo[k];exj[k]=exjo[k]||''}if(etyo[k]&&!ety[k])ety[k]=etyo[k]})}
  S={...S,words:w,prog:same?(S.prog||{}):{},cnt:old.length&&!same?{}:(S.cnt||{}),srs:old.length&&!same?{}:(S.srs||{}),ex,exj,ety,svg:S.svg||{},bookV:BOOKV};save();return w.length}
-const BOOKV=3;
+const BOOKV=4,BOOKCAP=1800;
 async function unlock(manual){
  if(!A)return 'auth';
  let r;try{r=await rpcCall('my_access',{d:devId()})}catch(e){return 'net'}
