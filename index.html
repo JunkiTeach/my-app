@@ -72,8 +72,7 @@ function home(){
  app.querySelectorAll('#hl .chip').forEach(el=>el.onclick=()=>{S.dir=el.dataset.d;save();home()});
  homeSearch();
  {const rb=document.getElementById('rvb');if(rb)rb.onclick=review}document.getElementById('adw').onclick=addWords;document.getElementById('acb').onclick=()=>acct();bindTabs();
- const r=document.getElementById('rst');let armed=false;
- r.onclick=()=>{if(!armed){armed=true;r.textContent='もう一度タップで確定';return}S.prog={};save();home()}}
+ document.getElementById('rst').onclick=resetAsk}
 
 function welcome(){
  app.innerHTML=`<h1>コクタン</h1><p class="mu">はじめに、ログインしてください。購入コードを入力すると、単語帳が自動で入ります。</p><div class="card" style="text-align:left"><b>ホーム画面に追加したとき</b><p class="mu">ブラウザで開いたときと、ホーム画面のアプリから開いたときでは、データが別々に保存されます。ホーム画面のアプリでも、同じアカウントでログインすれば、単語や進捗が戻って続きから使えます。</p></div><button class="btn" id="wl">ログイン</button><button class="btn sec" id="wu">新規登録（購入コードを使う）</button><button class="ghost" id="wm">自分で単語を貼り付けて使う</button>`;
@@ -442,7 +441,10 @@ const IDM=[
 ['turn up','turn','向きを変える','上へ','現れる・（音量を）上げる','He turned up late for the meeting.','彼は会議に遅れて現れた。'],
 ['set up','set','置く','上へ','設立する・準備する','They set up a new company last year.','彼らは昨年、新しい会社を設立した。'],
 ['use up','use','使う','完全に','使い果たす','We have used up all the paper.','紙を全部使い切ってしまった。'],
-['catch up with','catch','つかまえる','近づく','〜に追いつく','I ran to catch up with the others.','私は他の人たちに追いつこうと走った。']]},
+['catch up with','catch','つかまえる','近づく','〜に追いつく','I ran to catch up with the others.','私は他の人たちに追いつこうと走った。'],
+['grow up','grow','育つ','上へ（大人へ）','成長する・大人になる','He grew up in a small town.','彼は小さな町で育った。'],
+['end up','end','終わる','完全に','結局〜になる','We ended up staying home.','私たちは結局、家にいることになった。'],
+['show up','show','見せる','上へ（姿が出る）','現れる','She did not show up at the party.','彼女はパーティーに姿を見せなかった。']]},
 {t:'down',core:'⬇️ 「下へ」→ 下がる・弱まる・書き留める・倒れる',v:[
 ['write down','write','書く','下へ（紙に定着）','書き留める','Please write down your address.','住所を書き留めてください。'],
 ['turn down','turn','向きを変える','下へ','断る・（音量を）下げる','She turned down his offer.','彼女は彼の申し出を断った。'],
@@ -451,7 +453,9 @@ const IDM=[
 ['cut down on','cut','切る','下へ','〜を減らす','You should cut down on sugar.','砂糖を減らすべきだ。'],
 ['calm down','calm','落ち着く','下へ（静まる）','落ち着く','Calm down and listen to me.','落ち着いて私の話を聞いて。'],
 ['let down','let','行かせる','下へ','がっかりさせる','I don\'t want to let you down.','あなたをがっかりさせたくない。'],
-['look down on','look','見る','下へ','〜を見下す','Don\'t look down on others.','他人を見下してはいけない。']]},
+['look down on','look','見る','下へ','〜を見下す','Don\'t look down on others.','他人を見下してはいけない。'],
+['slow down','slow','遅くする','下へ','速度を落とす','Please slow down near the school.','学校の近くでは速度を落としてください。'],
+['shut down','shut','閉める','下へ（止まる）','閉鎖する・停止する','The factory shut down last year.','その工場は昨年閉鎖した。']]},
 {t:'out',core:'➡️ 「外へ」→ 出す・なくなる・はっきり現れる・最後までやる',v:[
 ['find out','find','見つける','外へ（隠れたものが出る）','見つけ出す・知る','I found out the truth.','私は真実を知った。'],
 ['carry out','carry','運ぶ','外へ（最後まで）','実行する','They carried out the plan.','彼らは計画を実行した。'],
@@ -461,7 +465,11 @@ const IDM=[
 ['work out','work','働く','外へ（結果が出る）','うまくいく・解決する・運動する','Everything worked out well.','すべてうまくいった。'],
 ['turn out','turn','変わる','外へ（結果が現れる）','〜だと判明する','The rumor turned out to be false.','そのうわさはうそだと分かった。'],
 ['give out','give','与える','外へ','配る','The teacher gave out the tests.','先生はテストを配った。'],
-['stand out','stand','立つ','外へ','目立つ','Her red coat stood out in the crowd.','彼女の赤いコートは人ごみの中で目立った。']]},
+['stand out','stand','立つ','外へ','目立つ','Her red coat stood out in the crowd.','彼女の赤いコートは人ごみの中で目立った。'],
+['come out','come','来る','外へ','出版される・現れる・公開される','Her new book comes out next month.','彼女の新刊は来月出版される。'],
+['break out','break','壊す','外へ（噴き出す）','（戦争・火事などが）勃発する','A fire broke out in the kitchen.','台所で火事が起きた。'],
+['sort out','sort','分ける','外へ','整理する・解決する','We need to sort out this problem.','私たちはこの問題を解決する必要がある。'],
+['drop out','drop','落ちる','外へ','脱落する・中退する','He dropped out of college.','彼は大学を中退した。']]},
 {t:'off',core:'↗️ 「離れて・切れて」→ 出発・中断・取り外し・完了',v:[
 ['take off','take','取る','離れて','脱ぐ・離陸する','The plane took off on time.','飛行機は定刻に離陸した。'],
 ['put off','put','置く','離れて（先へ）','延期する','We had to put off the game because of rain.','雨で試合を延期しなければならなかった。'],
@@ -470,7 +478,10 @@ const IDM=[
 ['see off','see','見る','離れて','見送る','I went to the airport to see her off.','私は彼女を見送りに空港へ行った。'],
 ['call off','call','呼ぶ・宣言する','切れて','中止する','The event was called off.','そのイベントは中止された。'],
 ['get off','get','動く','離れて','（乗り物から）降りる','Get off at the next stop.','次の停留所で降りてください。'],
-['show off','show','見せる','離れて（目立たせる）','見せびらかす','He likes to show off his new car.','彼は新車を見せびらかしたがる。']]},
+['show off','show','見せる','離れて（目立たせる）','見せびらかす','He likes to show off his new car.','彼は新車を見せびらかしたがる。'],
+['pay off','pay','払う','離れて（完済）','報われる・完済する','Her hard work finally paid off.','彼女の努力がついに報われた。'],
+['drop off','drop','落とす','離れて','降ろす・減る','Please drop me off at the station.','私を駅で降ろしてください。'],
+['cut off','cut','切る','離れて','切り離す・中断する','The village was cut off by the snow.','その村は雪で孤立した。']]},
 {t:'on',core:'🔗 「くっついて・続いて」→ 身につける・つける・続ける・頼る',v:[
 ['put on','put','置く','くっついて','着る・身につける','Put on your coat. It\'s cold.','コートを着なさい。寒いよ。'],
 ['turn on','turn','回す','つながって（通電）','（スイッチを）つける','Turn on the TV.','テレビをつけて。'],
@@ -480,7 +491,13 @@ const IDM=[
 ['depend on','depend','ぶら下がる','よりかかって','〜次第だ・〜に頼る','It depends on the weather.','それは天気次第だ。'],
 ['count on','count','数える・あてにする','よりかかって','〜を頼りにする','You can count on me.','私を頼りにしていいよ。'],
 ['try on','try','試す','身にくっついて','試着する','May I try on this jacket?','このジャケットを試着してもいいですか。'],
-['hold on','hold','保つ','続いて','待つ・しっかりつかまる','Hold on a moment, please.','少々お待ちください。']]},
+['hold on','hold','保つ','続いて','待つ・しっかりつかまる','Hold on a moment, please.','少々お待ちください。'],
+['rely on','rely','頼る','よりかかって','〜に頼る','You can rely on him.','彼は頼りになる。'],
+['focus on','focus','焦点を合わせる','くっついて','〜に集中する','Focus on your studies.','勉強に集中しなさい。'],
+['insist on','insist','言い張る','くっついて','〜を主張する','She insisted on paying the bill.','彼女は自分が勘定を払うと言い張った。'],
+['work on','work','働く','くっついて','〜に取り組む','He is working on a new project.','彼は新しい企画に取り組んでいる。'],
+['move on','move','動く','続いて','先へ進む','Let us move on to the next topic.','次の話題に進みましょう。'],
+['take on','take','取る','くっついて','引き受ける・雇う','She took on a new role.','彼女は新しい役割を引き受けた。']]},
 {t:'in',core:'📥 「中へ」→ 取り入れる・提出する・加わる・折れる',v:[
 ['take in','take','取る','中へ','理解する・取り入れる','I couldn\'t take in everything he said.','彼の言ったことをすべては理解できなかった。'],
 ['hand in','hand','手渡す','中へ','提出する','Hand in your reports by Friday.','レポートは金曜日までに提出して。'],
@@ -488,14 +505,19 @@ const IDM=[
 ['fill in','fill','満たす','中へ','記入する','Please fill in this form.','この用紙に記入してください。'],
 ['drop in','drop','落ちる','中へ','ちょっと立ち寄る','Drop in anytime.','いつでも立ち寄って。'],
 ['join in','join','加わる','中へ','参加する','Everyone joined in the singing.','みんなが歌に加わった。'],
-['result in','result','結果になる','中へ（行き着く）','〜という結果になる','Hard work results in success.','努力は成功をもたらす。']]},
+['result in','result','結果になる','中へ（行き着く）','〜という結果になる','Hard work results in success.','努力は成功をもたらす。'],
+['check in','check','確かめる','中へ','チェックインする・手続きをする','We checked in at the hotel at noon.','私たちは正午にホテルにチェックインした。'],
+['succeed in','succeed','成功する','中へ（範囲の中で）','〜に成功する','He succeeded in finding a job.','彼は仕事を見つけることに成功した。'],
+['participate in','participate','参加する','中へ','〜に参加する','Many students participated in the event.','多くの生徒がその行事に参加した。'],
+['be interested in','be','〜の状態だ','中へ（関心が入り込む）','〜に興味がある','I am interested in history.','私は歴史に興味がある。']]},
 {t:'over',core:'🌈 「覆って・越えて」→ 全体にわたる・越える・ひっくり返す・引き渡す',v:[
 ['get over','get','動く','越えて','乗り越える・立ち直る','She got over her cold quickly.','彼女は風邪からすぐ回復した。'],
 ['look over','look','見る','全体にわたって','ざっと目を通す','Look over your answers before you hand them in.','提出する前に答えを見直しなさい。'],
 ['think over','think','考える','全体にわたって','よく考える','Think it over before you decide.','決める前によく考えて。'],
 ['turn over','turn','回す','ひっくり返って','ひっくり返す','Turn over the page.','ページをめくって。'],
 ['take over','take','取る','全面的に','引き継ぐ','She took over the business from her father.','彼女は父親から事業を引き継いだ。'],
-['hand over','hand','手渡す','向こうへ越えて','引き渡す','Hand over your phone.','携帯電話を渡しなさい。']]},
+['hand over','hand','手渡す','向こうへ越えて','引き渡す','Hand over your phone.','携帯電話を渡しなさい。'],
+['go over','go','進む','全体にわたって','見直す・調べる','Let us go over the plan again.','計画をもう一度見直そう。']]},
 {t:'through',core:'🚇 「突き抜けて」→ 通り抜ける・最後までやり通す',v:[
 ['go through','go','進む','通り抜けて','経験する・調べる','He went through a lot of pain.','彼は多くの苦しみを経験した。'],
 ['get through','get','動く','通り抜けて','やり遂げる・（電話が）通じる','I finally got through the exam.','私はやっとのことで試験を切り抜けた。'],
@@ -509,36 +531,201 @@ const IDM=[
 ['give back','give','与える','元へ','返す','Give the book back to me.','その本を私に返して。'],
 ['cut back on','cut','切る','後ろへ','〜を削減する','The company cut back on spending.','会社は支出を削減した。'],
 ['look back on','look','見る','後ろへ','〜を振り返る','I look back on my school days.','学生時代を振り返る。'],
-['hold back','hold','保つ','後ろへ','抑える・こらえる','She held back her tears.','彼女は涙をこらえた。']]},
+['hold back','hold','保つ','後ろへ','抑える・こらえる','She held back her tears.','彼女は涙をこらえた。'],
+['pay back','pay','払う','元へ','返済する・恩返しする','I will pay you back tomorrow.','明日お金を返します。'],
+['bring back','bring','持ってくる','元へ','持ち帰る・思い出させる','This photo brings back memories.','この写真は思い出をよみがえらせる。']]},
 {t:'away',core:'💨 「離れて」→ 去る・なくなる・片付ける・どんどん',v:[
 ['throw away','throw','投げる','離れて','捨てる','Don\'t throw away old clothes.','古い服を捨てないで。'],
 ['run away','run','走る','離れて','逃げる','The boy ran away from the dog.','少年は犬から逃げた。'],
 ['put away','put','置く','離れて','片付ける・しまう','Put away your toys.','おもちゃを片付けなさい。'],
 ['give away','give','与える','離れて','人にあげる・（秘密を）漏らす','He gave away all his old books.','彼は古い本をすべて人にあげた。'],
 ['pass away','pass','通る','離れて','亡くなる','His grandfather passed away last year.','彼の祖父は昨年亡くなった。'],
-['take away','take','取る','離れて','取り去る・持ち帰る','Please take away the dishes.','皿を下げてください。']]},
-{t:'for / with / to など',core:'🧩 前置詞が2つ並ぶ熟語や、よく出る前置詞つきの熟語',k:'',v:[
+['take away','take','取る','離れて','取り去る・持ち帰る','Please take away the dishes.','皿を下げてください。'],
+['keep away from','keep','保つ','離れて ＋ from＝〜から','〜に近づかない','Keep away from the edge.','端に近づかないで。'],
+['get away','get','動く','離れて','逃げる・離れる','The thief got away in a car.','泥棒は車で逃げた。']]},
+{t:'into',core:'🚪 「中へ入り込む」→ 〜に変わる・調べる・出くわす・考慮の中に入れる',k:'',v:[
+['turn into','turn','変わる','into＝別の状態の中へ','〜に変わる','The caterpillar turned into a butterfly.','イモムシはチョウに変わった。'],
+['run into','run','走る','into＝中へぶつかる','偶然出会う・衝突する','I ran into my old teacher at the station.','駅で昔の先生にばったり会った。'],
+['look into','look','見る','into＝中を','調べる','The police are looking into the case.','警察はその事件を調べている。'],
+['break into','break','壊す','into＝中へ','侵入する','A thief broke into the house.','泥棒が家に侵入した。'],
+['get into','get','動く','into＝中へ','〜に入る・〜にはまる','He got into a famous university.','彼は有名な大学に入った。'],
+['take into account','take','取る','into＝考慮の中へ','考慮に入れる','We must take the cost into account.','費用を考慮に入れなければならない。']]},
+{t:'about',core:'📌 「〜について・まわりに」→ 話題・関心・まわりで起こす',k:'',v:[
+['care about','care','気にかける','about＝〜について','〜を気にかける','He does not care about his appearance.','彼は外見を気にしない。'],
+['bring about','bring','持ってくる','about＝まわりに起こす','引き起こす','The new law brought about big changes.','新しい法律は大きな変化をもたらした。'],
+['complain about','complain','不満を言う','about＝〜について','〜について不満を言う','She complained about the noise.','彼女は騒音について不満を言った。'],
+['be worried about','be','〜の状態だ','about＝〜について','〜を心配している','The students are worried about the exam.','生徒たちは試験を心配している。'],
+['be about to','be','〜の状態だ','about＝すぐそばまで','今にも〜しようとしている','The movie is about to start.','映画はまもなく始まる。']]},
+{t:'around',core:'🔄 「まわりを・あちこち」→ 見回す・ぐるりと回る・広まる',k:'',v:[
+['look around','look','見る','around＝まわりを','見回す','We looked around the old town.','私たちは古い町を見て回った。'],
+['turn around','turn','向きを変える','around＝ぐるりと','振り向く・向きを変える','He turned around and smiled.','彼は振り向いてほほえんだ。'],
+['get around','get','動く','around＝あちこち','動き回る・（うわさが）広まる','News gets around quickly.','ニュースはすぐに広まる。'],
+['show around','show','見せる','around＝あちこち','案内して回る','She showed us around the school.','彼女は私たちに学校を案内して回った。']]},
+{t:'after',core:'🏃 「後を追って」→ 世話をする・追い求める・似る',k:'',v:[
+['look after','look','目を向ける','after＝後を追って','世話をする','She looks after her grandmother.','彼女は祖母の世話をしている。'],
+['take after','take','受け継ぐ','after＝後に続いて','〜に似ている（親族）','He takes after his father.','彼は父親に似ている。'],
+['run after','run','走る','after＝後を追って','追いかける','The dog ran after the ball.','犬はボールを追いかけた。'],
+['go after','go','進む','after＝後を追って','〜を追い求める','You should go after your dream.','自分の夢を追い求めるべきだ。'],
+['name after','name','名づける','after＝後に続いて','〜にちなんで名づける','He was named after his grandfather.','彼は祖父にちなんで名づけられた。']]},
+{t:'for',core:'🎯 「〜を求めて・〜のために」→ 探す・求める・理由・代わり',k:'',v:[
 ['look for','look','目を向ける','for＝求めて','探す','I am looking for my keys.','私は鍵を探している。'],
-['stand for','stand','立つ','for＝代わりに・代表して','〜を表す・支持する','UN stands for United Nations.','UNはUnited Nationsを表す。'],
-['deal with','deal','扱う','with＝相手に','〜に対処する','We need to deal with this problem.','私たちはこの問題に対処する必要がある。'],
+['ask for','ask','たずねる','for＝求めて','〜を求める・頼む','He asked for help.','彼は助けを求めた。'],
+['search for','search','探る','for＝求めて','〜を探す','The police searched for the missing child.','警察は行方不明の子どもを探した。'],
+['apply for','apply','申し込む','for＝求めて','〜に応募する','She applied for a job at the hospital.','彼女は病院の仕事に応募した。'],
+['stand for','stand','立つ','for＝代表して','〜を表す・支持する','UN stands for United Nations.','UNはUnited Nationsを表す。'],
+['account for','account','説明する','for＝理由として','〜を説明する・〜を占める','Women account for half of the members.','女性が会員の半数を占めている。'],
+['make up for','make','作る','up＝完全に ＋ for＝代わりに','〜の埋め合わせをする','I worked hard to make up for lost time.','私は失った時間を取り戻すため懸命に働いた。'],
+['take for granted','take','取る','for＝〜として','当然のことと思う','Do not take your health for granted.','健康を当たり前だと思ってはいけない。'],
+['be famous for','be','〜の状態だ','for＝理由として','〜で有名だ','Kyoto is famous for its temples.','京都は寺で有名だ。'],
+['be responsible for','be','〜の状態だ','for＝〜の責任として','〜に責任がある','Parents are responsible for their children.','親は子どもに責任がある。'],
+['apologize for','apologize','わびる','for＝理由として','〜のことで謝る','He apologized for being late.','彼は遅れたことを謝った。']]},
+{t:'with',core:'🤝 「一緒に・〜を使って」→ 相手とやり取りする・持たせる',k:'',v:[
+['deal with','deal','扱う','with＝相手に対して','〜に対処する','We need to deal with this problem.','私たちはこの問題に対処する必要がある。'],
 ['get along with','get','動く','along＝沿って ＋ with＝一緒に','〜と仲良くやる','I get along with my classmates.','私はクラスメートと仲良くやっている。'],
 ['put up with','put','置く','up＝上へ ＋ with＝一緒に','〜を我慢する','I cannot put up with this noise.','この騒音には我慢できない。'],
 ['come up with','come','来る','up＝上へ ＋ with＝一緒に','〜を思いつく','She came up with a good idea.','彼女はいい考えを思いついた。'],
+['keep up with','keep','保つ','up＝近づいて ＋ with＝一緒に','〜に遅れずについていく','She walks fast, so I cannot keep up with her.','彼女は歩くのが速いので、ついていけない。'],
+['agree with','agree','一致する','with＝一緒に','〜に賛成する','I agree with your opinion.','私はあなたの意見に賛成だ。'],
+['cope with','cope','対処する','with＝相手に対して','〜にうまく対処する','He copes with stress by running.','彼は走ってストレスに対処している。'],
+['provide A with B','provide','供給する','with＝持たせて','AにBを提供する','The school provides students with free lunch.','その学校は生徒に無料の昼食を提供している。'],
+['be filled with','be','〜の状態だ','with＝〜で満たして','〜でいっぱいだ','The room was filled with people.','部屋は人でいっぱいだった。'],
+['be familiar with','be','〜の状態だ','with＝一緒に（なじんで）','〜をよく知っている','I am familiar with this area.','私はこのあたりをよく知っている。'],
+['be covered with','be','〜の状態だ','with＝〜を使って','〜で覆われている','The mountain is covered with snow.','山は雪で覆われている。']]},
+{t:'to',core:'➡️ 「〜へ向かって」→ 到達・対象・方向（toの後は名詞や-ing）',k:'',v:[
+['look forward to','look','目を向ける','forward＝前へ ＋ to＝〜へ向かって','〜を楽しみに待つ','I am looking forward to seeing you.','あなたに会うのを楽しみにしている。'],
+['be used to','be','〜の状態だ','to＝〜へ向かって（慣れて）','〜に慣れている','He is used to getting up early.','彼は早起きに慣れている。'],
+['get used to','get','動く','to＝〜へ向かって（慣れて）','〜に慣れる','It takes time to get used to a new school.','新しい学校に慣れるには時間がかかる。'],
+['lead to','lead','導く','to＝〜へ向かって','〜につながる','Hard work leads to success.','努力は成功につながる。'],
+['refer to','refer','向ける','to＝〜へ向かって','〜に言及する・参照する','She referred to a report.','彼女は報告書に言及した。'],
+['belong to','belong','属する','to＝〜へ向かって','〜に所属する','He belongs to the tennis club.','彼はテニス部に所属している。'],
+['contribute to','contribute','貢献する','to＝〜へ向かって','〜に貢献する・寄与する','Exercise contributes to good health.','運動は健康に寄与する。'],
+['apply to','apply','当てはめる','to＝〜へ向かって','〜に当てはまる','This rule applies to everyone.','この規則は全員に当てはまる。'],
+['respond to','respond','応じる','to＝〜へ向かって','〜に応える','She responded to my email quickly.','彼女は私のメールにすぐ返信した。'],
+['pay attention to','pay','払う','to＝〜へ向かって','〜に注意を払う','Pay attention to the teacher.','先生に注意を払いなさい。'],
+['according to','','','to＝〜に従って','〜によれば','According to the news, it will snow tomorrow.','ニュースによれば、明日は雪が降る。'],
+['thanks to','','','to＝〜に向かって（感謝）','〜のおかげで','Thanks to your help, I passed the test.','あなたのおかげで試験に合格した。'],
+['in addition to','','','to＝〜に向かって（加えて）','〜に加えて','In addition to English, she speaks French.','英語に加えて、彼女はフランス語を話す。'],
+['be likely to','be','〜の状態だ','to＝〜へ向かって','〜しそうだ','It is likely to rain this afternoon.','午後は雨が降りそうだ。']]},
+{t:'of',core:'🧩 「〜の（一部・中身・関係）」→ 構成・関連・原因',k:'',v:[
 ['take care of','take','引き受ける','of＝〜について','〜の世話をする','She takes care of her little brother.','彼女は弟の世話をしている。'],
-['look forward to','look','目を向ける','forward＝前へ ＋ to＝〜へ向かって','〜を楽しみに待つ（toの後は名詞・-ing）','I am looking forward to seeing you.','あなたに会うのを楽しみにしている。']]}
+['consist of','consist','成り立つ','of＝〜の中身','〜から成る','The team consists of eleven players.','そのチームは11人の選手から成る。'],
+['think of','think','考える','of＝〜について','〜のことを考える・思いつく','I cannot think of his name.','彼の名前が思い出せない。'],
+['remind A of B','remind','思い出させる','of＝〜について','AにBを思い出させる','This song reminds me of my school days.','この歌を聞くと学生時代を思い出す。'],
+['make use of','make','作る','of＝〜の（use＝利用）','〜を利用する','We should make use of this chance.','この機会を利用すべきだ。'],
+['be proud of','be','〜の状態だ','of＝〜について','〜を誇りに思う','She is proud of her son.','彼女は息子を誇りに思っている。'],
+['be afraid of','be','〜の状態だ','of＝〜について','〜を恐れている','I am afraid of heights.','私は高いところが怖い。'],
+['be aware of','be','〜の状態だ','of＝〜について','〜に気づいている','Are you aware of the risk?','そのリスクに気づいていますか。'],
+['because of','','','of＝〜の（原因）','〜のせいで・〜のために','The game was canceled because of rain.','試合は雨のために中止された。'],
+['instead of','','','of＝〜の（代わり）','〜の代わりに','I had tea instead of coffee.','私はコーヒーの代わりに紅茶を飲んだ。'],
+['in terms of','','','of＝〜の（観点）','〜の点では','In terms of cost, this plan is better.','費用の点では、こちらの計画のほうがよい。'],
+['a number of','','','of＝〜の（数）','多くの','A number of students were absent.','多くの生徒が欠席した。']]},
+{t:'from',core:'↩️ 「〜から離れて」→ 出どころ・原因・区別・妨げる',k:'',v:[
+['differ from','differ','異なる','from＝〜から離れて','〜と異なる','Her opinion differs from mine.','彼女の意見は私のと異なる。'],
+['suffer from','suffer','苦しむ','from＝原因','〜に苦しむ','Many people suffer from headaches.','多くの人が頭痛に苦しんでいる。'],
+['recover from','recover','回復する','from＝〜から離れて','〜から回復する','He recovered from his illness.','彼は病気から回復した。'],
+['result from','result','結果になる','from＝原因','〜から生じる','The accident resulted from carelessness.','その事故は不注意から生じた。'],
+['graduate from','graduate','卒業する','from＝出発点','〜を卒業する','She graduated from high school in March.','彼女は3月に高校を卒業した。'],
+['prevent A from -ing','prevent','妨げる','from＝〜から離して','AがBするのを妨げる','The rain prevented us from going out.','雨のせいで私たちは外出できなかった。'],
+['hear from','hear','聞く','from＝出どころ','〜から連絡をもらう','I heard from my aunt yesterday.','昨日おばから連絡があった。'],
+['be made from','be','〜の状態だ','from＝原料','（原料）から作られる','Wine is made from grapes.','ワインはブドウから作られる。'],
+['apart from','','','from＝〜から離れて','〜を別にして','Apart from the price, it is a good product.','値段を別にすれば、よい製品だ。']]},
+{t:'at / by / as など',core:'🔍 「点・手段・資格」→ 一点を指す(at)・手段や差(by)・〜として(as)',k:'',v:[
+['be good at','be','〜の状態だ','at＝一点で','〜が得意だ','She is good at drawing.','彼女は絵を描くのが得意だ。'],
+['be surprised at','be','〜の状態だ','at＝一点に向かって','〜に驚く','I was surprised at the news.','私はその知らせに驚いた。'],
+['laugh at','laugh','笑う','at＝一点に向かって','〜を笑う・あざける','Do not laugh at his mistakes.','彼の間違いを笑ってはいけない。'],
+['at least','','','at＝最低の一点','少なくとも','At least three people came.','少なくとも3人が来た。'],
+['at first','','','at＝最初の一点','最初は','At first, I did not like the idea.','最初、私はその考えが好きではなかった。'],
+['at once','','','at＝一点で（同時）','すぐに・同時に','Come here at once.','すぐここに来なさい。'],
+['by mistake','','','by＝手段・方法','誤って','I took your umbrella by mistake.','私は間違ってあなたの傘を持って行った。'],
+['as well as','','','as＝同じくらい','〜だけでなく…も','She speaks English as well as French.','彼女はフランス語だけでなく英語も話す。'],
+['as a result','','','as＝〜として','その結果','He studied hard. As a result, he passed.','彼は一生懸命勉強した。その結果、合格した。'],
+['regard A as B','regard','みなす','as＝〜として','AをBとみなす','They regard him as a hero.','彼らは彼を英雄とみなしている。'],
+['in order to','','','to＝〜に向かって（目的）','〜するために','He saved money in order to travel.','彼は旅行をするためにお金をためた。'],
+['in fact','','','in＝〜の中で（実際）','実際は','In fact, he never went there.','実際には、彼はそこに行ったことがない。']]},
+{t:'動詞＋名詞の熟語',core:'🧰 動詞と名詞がセットになった、よく出る表現',k:'',v:[
+['take place','take','取る','place＝場所を','行われる・起こる','The festival takes place every summer.','その祭りは毎年夏に行われる。'],
+['take part in','take','取る','part＝一員として ＋ in＝中へ','〜に参加する','She took part in the contest.','彼女はそのコンテストに参加した。'],
+['take advantage of','take','取る','advantage＝有利さを ＋ of','〜を利用する','He took advantage of the sale.','彼はセールを利用した。'],
+['make sense','make','作る','sense＝意味を','意味をなす・筋が通る','His explanation does not make sense.','彼の説明は筋が通らない。'],
+['make a difference','make','作る','difference＝違いを','違いを生む・重要である','Your help made a difference.','あなたの助けは違いを生んだ。'],
+['keep in mind','keep','保つ','in mind＝心の中に','心に留めておく','Keep in mind that time is limited.','時間が限られていることを心に留めておいて。'],
+['take turns','take','取る','turns＝順番を','交代でする','They took turns driving.','彼らは交代で運転した。'],
+['come true','come','来る','true＝本当に','実現する','Her dream came true.','彼女の夢は実現した。']]}
 ];
+const IDSTAR=new Set(["give up","pick up","bring up","set up","find out","carry out","point out","run out of","figure out","turn out","take off","put off","turn on","carry on","depend on","rely on","focus on","take in","hand in","get over","go through","come back","look for","deal with","get along with","put up with","come up with","keep up with","take care of","look forward to","be used to","lead to","according to","because of","instead of","be good at","at least","as well as","in order to","take place","take part in","make sense","take advantage of","make use of","look after","run into","turn into","take into account","be famous for","be proud of","prevent A from -ing","remind A of B","apply for","apply to","make up one\'s mind","end up","work out","call off","result in","be interested in","provide A with B","regard A as B","in terms of","a number of","thanks to","contribute to","refer to","account for"]);
+const IDF=[];IDM.forEach((g,gi)=>g.v.forEach(it=>IDF.push({g:gi,p:it[0],vb:it[1],vi:it[2],pt:it[3],m:it[4],en:it[5],ja:it[6],st:IDSTAR.has(it[0])})));
+const idPart=x=>IDM[x.g].k===''?x.pt:IDM[x.g].t+'＝'+x.pt;
+const idBrk=x=>`<div style="margin:6px 0">${x.vb?`<span style="background:var(--ac);padding:1px 8px;border-radius:6px;font-weight:700;color:var(--acf)">${esc(x.vb)}＝${esc(x.vi)}</span> ＋ `:''}<span style="border:2px solid var(--ac);padding:0 8px;border-radius:6px;font-weight:700;color:var(--fg)">${esc(idPart(x))}</span></div>`;
+const IDIRR={give:'gave given',take:'took taken',make:'made',get:'got gotten',go:'went gone',come:'came',run:'ran',put:'put',set:'set',let:'let',cut:'cut',hold:'held',keep:'kept',bring:'brought',think:'thought',find:'found',see:'saw seen',stand:'stood',break:'broke broken',throw:'threw thrown',pay:'paid',lead:'led',hear:'heard',catch:'caught',show:'shown',grow:'grew grown',be:'am is are was were been being',shut:'shut',deal:'dealt',write:'wrote written',lose:'lost',speak:'spoke',wake:'woke',begin:'began begun'};
+function idVar(w){w=w.toLowerCase();const s=new Set([w,w+'s',w+'es',w+'ed',w+'d',w+'ing']),l=w[w.length-1];s.add(w+l+'ed');s.add(w+l+'ing');if(w.endsWith('e'))s.add(w.slice(0,-1)+'ing');if(w.endsWith('y')){s.add(w.slice(0,-1)+'ies');s.add(w.slice(0,-1)+'ied')}(IDIRR[w]||'').split(' ').forEach(z=>z&&s.add(z));return[...s]}
+function idCloze(x){
+ const segs=x.p.replace(/\s+-ing$/,'').replace(/\s+[AB]$/,'').split(/\s+[AB]\s+/),W="[\\w'-]+";
+ const tok=(t,f)=>t==="one's"?"(?:my|your|his|her|our|their|one's)":(f?'(?:'+idVar(t).join('|')+')':t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
+ const parts=segs.map((sg,si)=>{const t=sg.split(/\s+/);const first=si===0&&x.vb;
+  let r=tok(t[0],first);if(t.length>1){r+=(first?'(?:\\s+'+W+'){0,2}':'')+'\\s+'+t.slice(1).map(z=>tok(z,false)).join('\\s+')}
+  return '('+r+')'});
+ const mid='(\\s+'+W+'(?:\\s+'+W+'){0,3}\\s+)';
+ const re=new RegExp('\\b'+parts.join(mid)+'\\b','i');
+ if(!re.test(x.en))return null;
+ return x.en.replace(re,(...a)=>{const g=a.slice(1,1+parts.length*2-1);return g.map((v,i)=>{if(i%2)return v;if(i===0&&x.vb){const w=v.trim().split(/\s+/),n=segs[0].split(/\s+/).length-1,ins=w.slice(1,w.length-n);return ins.length?'_____ '+ins.join(' ')+' _____':'_____'}return '_____'}).join('')})}
+IDF.forEach(x=>{x.cz=idCloze(x)});
 function idm(k){
  k=k==null?(window.IK||0):k;window.IK=k;const g=IDM[k],op=!!window.IO;
- const part=it=>g.k===''?it[3]:g.t+'＝'+it[3];
- const list=g.v.map((it,i)=>`<div class="wk${op?' open':''}" data-i="${i}" style="cursor:pointer"><div class="wh"><b style="font-size:18px">${esc(it[0])}</b><span style="color:var(--mu);font-size:12px">タップで意味</span></div><div class="wm hid"><div style="margin:6px 0"><span style="background:var(--ac);padding:1px 8px;border-radius:6px;font-weight:700;color:var(--acf)">${esc(it[1])}＝${esc(it[2])}</span> ＋ <span style="border:2px solid var(--ac);padding:0 8px;border-radius:6px;font-weight:700;color:var(--fg)">${esc(part(it))}</span></div><div style="font-size:17px;font-weight:700;color:var(--fg)">→ ${esc(it[4])}</div><div style="margin-top:6px;color:var(--fg)">${esc(it[5])}</div><div>${esc(it[6])}</div></div></div>`).join('');
- app.innerHTML=`<h1>コクタン</h1>${tabBar(8)}<p class="mu">「動詞のイメージ」＋「前置詞・副詞のイメージ」で、熟語の意味をつかみます。熟語をタップすると、意味と例文が開きます。</p><div class="chips">${IDM.map((x,i)=>`<button class="chip${i==k?' on':''}" data-k="${i}">${esc(x.t)}</button>`).join('')}</div><div class="card" style="text-align:left;padding:16px"><b style="font-size:18px">${esc(g.t)}</b><div style="margin-top:4px">${esc(g.core)}</div></div><div class="chips"><button class="chip" id="ida">${op?'すべて閉じる':'すべて開く'}</button></div>${list}`;
+ const list=IDF.filter(x=>x.g===k).map((x,i)=>`<div class="wk${op?' open':''}" style="cursor:pointer"><div class="wh"><b style="font-size:18px">${x.st?'★ ':''}${esc(x.p)}</b><span style="color:var(--mu);font-size:12px">タップで意味</span></div><div class="wm hid">${idBrk(x)}<div style="font-size:17px;font-weight:700;color:var(--fg)">→ ${esc(x.m)}</div><div style="margin-top:6px;color:var(--fg)">${esc(x.en)}</div><div>${esc(x.ja)}</div></div></div>`).join('');
+ app.innerHTML=`<h1>コクタン</h1>${tabBar(8)}<p class="mu">「動詞のイメージ」＋「前置詞・副詞のイメージ」で、熟語の意味をつかみます。★は特によく出る熟語です。熟語をタップすると、意味と例文が開きます。</p><div class="chips">${IDM.map((x,i)=>`<button class="chip${i==k?' on':''}" data-k="${i}">${esc(x.t)}</button>`).join('')}</div><div class="card" style="text-align:left;padding:16px"><b style="font-size:18px">${esc(g.t)}</b><div style="margin-top:4px">${esc(g.core.trim())}</div></div><div class="chips"><button class="chip" id="ida">${op?'すべて閉じる':'すべて開く'}</button></div>${list}`;
  bindTabs();
  app.querySelectorAll('.chip[data-k]').forEach(b=>b.onclick=()=>idm(+b.dataset.k));
  document.getElementById('ida').onclick=()=>{window.IO=!op;idm(k)};
  app.querySelectorAll('.wk').forEach(el=>el.onclick=()=>el.classList.toggle('open'))}
+let IQ=null;
+function idCfg(mode){
+ window.IMODE=mode;const sel=window.ISEL||(window.ISEL=new Set(IDM.map((g,i)=>i)));const cnt=window.ICNT||10,dir=window.IDIR||'pm',so=!!window.ISTAR;
+ const chip=(on,id,t)=>`<button class="chip${on?' on':''}" ${id}>${t}</button>`;
+ app.innerHTML=`<h1>コクタン</h1>${tabBar(mode==='q'?9:10)}<p class="mu">${mode==='q'?'熟語の意味を4択で答えます。':'例文の空欄に入る熟語を4択で答えます。'}</p><b style="font-size:14px">範囲（前置詞）</b><div class="chips">${IDM.map((g,i)=>chip(sel.has(i),'data-g="'+i+'"',esc(g.t))).join('')}</div><div class="chips">${chip(0,'id="iga"','すべて選ぶ／解除')}${chip(so,'id="ist"','★だけ')}</div>${mode==='q'?`<b style="font-size:14px">出し方</b><div class="chips">${chip(dir==='pm','data-d="pm"','熟語 → 意味')}${chip(dir==='mp','data-d="mp"','意味 → 熟語')}</div>`:''}<b style="font-size:14px">問題数</b><div class="chips">${[10,20,30].map(n=>chip(cnt===n,'data-n="'+n+'"',n+'問')).join('')}</div><p class="mu" id="icm"></p><button class="btn" id="igo">始める</button>`;
+ bindTabs();
+ app.querySelectorAll('.chip[data-g]').forEach(b=>b.onclick=()=>{const i=+b.dataset.g;sel.has(i)?sel.delete(i):sel.add(i);idCfg(mode)});
+ document.getElementById('iga').onclick=()=>{if(sel.size===IDM.length)sel.clear();else IDM.forEach((g,i)=>sel.add(i));idCfg(mode)};
+ document.getElementById('ist').onclick=()=>{window.ISTAR=!so;idCfg(mode)};
+ app.querySelectorAll('.chip[data-n]').forEach(b=>b.onclick=()=>{window.ICNT=+b.dataset.n;idCfg(mode)});
+ app.querySelectorAll('.chip[data-d]').forEach(b=>b.onclick=()=>{window.IDIR=b.dataset.d;idCfg(mode)});
+ document.getElementById('igo').onclick=()=>{
+  const pool=IDF.filter(x=>sel.has(x.g)&&(!so||x.st)&&(mode==='q'||x.cz));
+  if(pool.length<4){document.getElementById('icm').textContent='その範囲では熟語が足りません。範囲を広げてください。';return}
+  idStart(mode,shuffle(pool.slice()).slice(0,cnt),dir)}}
+function idStart(mode,list,dir){IQ={mode,dir:dir||'pm',list,pos:0,ok:0,ng:[]};idAsk()}
+function idAsk(){
+ const q=IQ,x=q.list[q.pos],mode=q.mode,pm=mode==='q'&&q.dir==='pm';
+ const txt=y=>mode==='q'&&q.dir==='pm'?y.m:y.p;
+ const right=txt(x);let opts=[x];const seen=new Set([right]);
+ const same=shuffle(IDF.filter(y=>y!==x&&y.g===x.g)),other=shuffle(IDF.filter(y=>y!==x&&y.g!==x.g));
+ for(const y of same.concat(other)){if(opts.length>=4)break;if(seen.has(txt(y))||(mode==='x'&&!y.cz&&0))continue;seen.add(txt(y));opts.push(y)}
+ opts=shuffle(opts);
+ const prompt=mode==='x'?`<div style="font-size:20px;font-weight:700;line-height:1.6;text-align:left">${esc(x.cz)}</div><div class="mu" style="text-align:left;margin:8px 0 0">${esc(x.ja)}</div>`:pm?`<div class="word" style="font-size:32px">${esc(x.p)}</div>`:`<div class="mean" style="margin:0;font-size:22px">${esc(x.m)}</div>`;
+ app.innerHTML=`<div class="top"><button class="nv hm" id="iqh">やめる</button><span class="ct">${q.pos+1} / ${q.list.length}</span><span></span></div><div class="bar"><i style="width:${q.pos/q.list.length*100}%"></i></div><div class="card" style="padding:22px 16px">${prompt}</div><div id="iop">${opts.map((y,i)=>`<button class="btn sec" data-i="${i}" style="text-align:left;font-size:16px;min-height:52px;padding:10px 14px;margin:8px 0">${esc(txt(y))}</button>`).join('')}</div><div id="ifb"></div>`;
+ document.getElementById('iqh').onclick=()=>idm();
+ const bs=[...app.querySelectorAll('#iop button')];
+ bs.forEach(b=>b.onclick=()=>{
+  const y=opts[+b.dataset.i],ok=y===x;ok?q.ok++:q.ng.push(x);
+  bs.forEach((c,i)=>{c.disabled=true;if(opts[i]===x){c.style.background='var(--ok)';c.style.color='#fff';c.style.borderColor='var(--ok)'}else if(c===b){c.style.background='var(--ng)';c.style.color='#fff';c.style.borderColor='var(--ng)'}});
+  const last=q.pos+1>=q.list.length;
+  document.getElementById('ifb').innerHTML=`<div class="card" style="text-align:left;padding:14px"><b style="font-size:18px;color:${ok?'var(--ok)':'var(--ng)'}">${ok?'◯ 正解':'✕ 不正解'}</b><div style="margin-top:6px"><b>${x.st?'★ ':''}${esc(x.p)}</b>　${esc(x.m)}</div>${idBrk(x)}<div>${esc(x.en)}</div><div class="mu" style="margin:2px 0 0">${esc(x.ja)}</div></div><button class="btn" id="inx">${last?'結果を見る':'次へ'}</button>`;
+  document.getElementById('inx').onclick=()=>{q.pos++;last?idEnd():idAsk()};
+  document.getElementById('inx').scrollIntoView({block:'nearest'})})}
+function idEnd(){
+ const q=IQ,n=q.list.length;
+ app.innerHTML=`<h1>結果</h1><div class="stat"><div class="o">${q.ok}<small>正解</small></div><div class="x">${q.ng.length}<small>不正解</small></div><div>${Math.round(q.ok/n*100)}%<small>正答率</small></div></div>${q.ng.length?`<h2>間違えた熟語</h2>`+q.ng.map(x=>`<div class="wk"><b>${esc(x.p)}</b>　${esc(x.m)}</div>`).join('')+`<button class="btn" id="irt">間違えた熟語だけもう一度</button>`:'<p class="mu">全問正解です！</p>'}<button class="btn sec" id="ire">範囲を選び直す</button>`;
+ const r=document.getElementById('irt');if(r)r.onclick=()=>idStart(q.mode,shuffle(q.ng.slice()),q.dir);
+ document.getElementById('ire').onclick=()=>idCfg(q.mode)}
+function resetAsk(){
+ const n=Object.keys(S.prog||{}).filter(k=>k!=='rnd'&&S.prog[k]).length;
+ app.innerHTML=`<h1>進捗をリセット</h1><div class="card" style="border:3px solid var(--ng);text-align:left;padding:18px"><div style="font-size:20px;font-weight:700;color:var(--ng)">⚠️ 本当にリセットしますか？</div><p style="margin:12px 0 4px"><b>消えるもの</b><br>5周学習の進捗（第◯周・途中経過）${n?'：いま'+n+'区画ぶん':''}</p><p style="margin:10px 0 4px"><b>消えないもの</b><br>単語帳・追加した単語・勉強記録・復習の予定</p><p style="margin:12px 0 0;color:var(--ng);font-weight:700">リセットすると、元に戻すことはできません。${A?'<br>同期しているので、他の端末の進捗も消えます。':''}</p></div><label style="display:flex;gap:10px;align-items:center;margin:14px 2px"><input type="checkbox" id="rck" style="width:22px;height:22px"><span>元に戻せないことを理解しました</span></label><button class="btn ng" id="rgo2" disabled style="opacity:.35">リセットする</button><button class="btn sec" id="rno">やめる（ホームへ戻る）</button>`;
+ const ck=document.getElementById('rck'),go=document.getElementById('rgo2');
+ ck.onchange=()=>{go.disabled=!ck.checked;go.style.opacity=ck.checked?1:.35};
+ go.onclick=()=>{if(!ck.checked)return;S.prog={};save();home()};
+ document.getElementById('rno').onclick=home}
 
-function tabBar(a){const N=['5周学習','ランダム','例文練習','苦手','復習','記録','接辞','単語一覧','熟語'],G=[['学習',[0,1,2]],['復習',[4,3]],['記録',[5]],['辞典',[7,6]],['熟語',[8]]],g=G.findIndex(x=>x[1].includes(a)),sub=G[g][1];return `<div class="tabs">${G.map((x,k)=>`<button data-t="${x[1][0]}" class="${k==g?'on':''}">${x[0]}</button>`).join('')}</div>${sub.length>1?`<div class="subtabs">${sub.map(t=>`<button data-t="${t}" class="${t==a?'on':''}">${N[t]}</button>`).join('')}</div>`:''}`}
-function bindTabs(){app.querySelectorAll('.tabs button,.subtabs button').forEach(el=>el.onclick=()=>{const t=+el.dataset.t;t==0?home():t==2?exCfg():t==3?weak():t==4?review():t==5?stats():t==6?afxList():t==7?wordList():t==8?idm():rndCfg()})}
+function tabBar(a){const N=['5周学習','ランダム','例文練習','苦手','復習','記録','接辞','単語一覧','前置詞別','ランダム','例文練習'],G=[['学習',[0,1,2]],['復習',[4,3]],['熟語',[8,9,10]],['辞典',[7,6]],['記録',[5]]],g=G.findIndex(x=>x[1].includes(a)),sub=G[g][1];return `<div class="tabs">${G.map((x,k)=>`<button data-t="${x[1][0]}" class="${k==g?'on':''}">${x[0]}</button>`).join('')}</div>${sub.length>1?`<div class="subtabs">${sub.map(t=>`<button data-t="${t}" class="${t==a?'on':''}">${N[t]}</button>`).join('')}</div>`:''}`}
+function bindTabs(){app.querySelectorAll('.tabs button,.subtabs button').forEach(el=>el.onclick=()=>{const t=+el.dataset.t;t==0?home():t==2?exCfg():t==3?weak():t==4?review():t==5?stats():t==6?afxList():t==7?wordList():t==8?idm():t==9?idCfg('q'):t==10?idCfg('x'):rndCfg()})}
 function rndCfg(cap,tab){cap=cap||1900;tab=tab||1;window.RC=cap;window.RT=tab;
  const nums=S.words.map((w,i)=>w.n||i+1),hi=Math.min(cap,Math.max(...nums));
  app.innerHTML=`<h1>コクタン</h1>${tabBar(tab)}<p class="mu">下の欄で出題範囲を自由に選べます（例：1〜40、400〜500）。5周の進捗には影響しません。</p><div class="rg">出題範囲：No.<input id="ra" type="number" value="1"> 〜 <input id="rb" type="number" value="${hi}"></div><div class="rg">問題数：<input id="rc" type="number" value="50"> 問</div><p class="mu" id="rm"></p><button class="btn" id="rgo">始める</button><button class="btn sec" id="rh">ホームへ</button>`;
