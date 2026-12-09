@@ -66,18 +66,75 @@ function home(){
  for(let b=0;b<nb();b++){const p=S.prog[b];
   const st=!p?'未開始':p.r>5?'完了':`第${p.r}周${p.q?'（途中）':''}`;
   h+=`<button class="row" data-b="${b}"><span>${rng(b)}</span><em>${st}</em></button>`}
- h+=`</div><div style="margin-top:14px"><button class="ghost" id="lgb">勉強記録</button><button class="ghost" id="imp">単語を入れ替える</button><button class="ghost" id="exb">例文を追加する</button><button class="ghost" id="emb">イメージを追加</button><button class="ghost" id="etb">語源を追加</button><button class="ghost" id="acb">${A?'同期：ON':'ログイン／同期'}</button><button class="ghost" id="rst">進捗をリセット</button></div>`;
+ h+=`</div><div style="margin-top:14px"><button class="ghost" id="lgb">勉強記録</button><button class="ghost" id="adw">単語を追加</button><button class="ghost" id="imp">単語を入れ替える</button><button class="ghost" id="exb">例文を追加する</button><button class="ghost" id="emb">イメージを追加</button><button class="ghost" id="etb">語源を追加</button><button class="ghost" id="acb">${A?'同期：ON':'ログイン／同期'}</button><button class="ghost" id="rst">進捗をリセット</button></div>`;
  app.innerHTML=h;
  app.querySelectorAll('#hl .row').forEach(el=>el.onclick=()=>intro(+el.dataset.b));
  app.querySelectorAll('#hl .chip').forEach(el=>el.onclick=()=>{S.dir=el.dataset.d;save();home()});
  homeSearch();
- document.getElementById('lgb').onclick=stats;{const rb=document.getElementById('rvb');if(rb)rb.onclick=review}document.getElementById('imp').onclick=imp;document.getElementById('exb').onclick=exImp;document.getElementById('emb').onclick=emoImp;document.getElementById('etb').onclick=etyImp;document.getElementById('acb').onclick=()=>acct();bindTabs();
+ document.getElementById('lgb').onclick=stats;{const rb=document.getElementById('rvb');if(rb)rb.onclick=review}document.getElementById('imp').onclick=imp;document.getElementById('adw').onclick=addWords;document.getElementById('exb').onclick=exImp;document.getElementById('emb').onclick=emoImp;document.getElementById('etb').onclick=etyImp;document.getElementById('acb').onclick=()=>acct();bindTabs();
  const r=document.getElementById('rst');let armed=false;
  r.onclick=()=>{if(!armed){armed=true;r.textContent='もう一度タップで確定';return}S.prog={};save();home()}}
 
 function welcome(){
  app.innerHTML=`<h1>コクタン</h1><p class="mu">はじめに、ログインしてください。購入コードを入力すると、単語帳が自動で入ります。</p><div class="card" style="text-align:left"><b>ホーム画面に追加したとき</b><p class="mu">ブラウザで開いたときと、ホーム画面のアプリから開いたときでは、データが別々に保存されます。ホーム画面のアプリでも、同じアカウントでログインすれば、単語や進捗が戻って続きから使えます。</p></div><button class="btn" id="wl">ログイン</button><button class="btn sec" id="wu">新規登録（購入コードを使う）</button><button class="ghost" id="wm">自分で単語を貼り付けて使う</button>`;
  document.getElementById('wl').onclick=()=>acct('','in');document.getElementById('wu').onclick=()=>acct('','up');document.getElementById('wm').onclick=imp}
+function autoEty(w,j){
+ const low=w.toLowerCase(),E=S.ety||{};if(!/^[a-z]+$/.test(low))return null;
+ const pm={};Object.keys(E).forEach(k=>{const m=String(E[k].a||'').match(/^([a-z]+)-?（([^）]*)）\s*\+/);if(m&&m[1].length>=2)pm[m[1]]=m[2]});
+ let pre=null,suf=null;
+ Object.keys(pm).sort((a,b)=>b.length-a.length).some(f=>{if(low.startsWith(f)&&low.length-f.length>=4){pre=[f,pm[f]];return true}});
+ AFD.s.forEach(g=>g[2].forEach(f=>{if(low.endsWith(f)&&low.length-f.length>=3&&(!suf||f.length>suf[0].length))suf=[f,g]}));
+ if(pre&&suf&&low.length-pre[0].length-suf[0].length<2)suf=null;
+ if(!pre&&!suf)return null;
+ const st=low.slice(pre?pre[0].length:0,suf?low.length-suf[0].length:low.length);
+ const a=(pre?pre[0]+'-（'+pre[1]+'）+ ':'')+st+(suf?' + -'+suf[0]:'');
+ const m1=afxM1(j);
+ const b='※自動推定。'+(pre?pre[0]+'- は「'+pre[1]+'」。':'')+(m1?m1:'')+(suf?'／-'+suf[0]+' は「'+suf[1][1]+'」。':'');
+ const mates=S.words.map(x=>x.e.toLowerCase()).filter(x=>x!==low&&((pre&&x.startsWith(pre[0]))||(suf&&x.endsWith(suf[0])))).slice(0,4);
+ return {a,b,c:mates.join(', ')}}
+function addWordOne(e,j){
+ const k=e.toLowerCase(),dup=S.words.find(x=>x.e.toLowerCase()===k);if(dup)return {dup};
+ const n=Math.max(0,...S.words.map(x=>x.n||0))+1;const w={n,e,j,my:1};S.words.push(w);
+ const t=autoEty(e,j);if(t){S.ety=S.ety||{};if(!S.ety[k])S.ety[k]=t}
+ save();return {w,ety:!!t}}
+async function autoExample(e){
+ const k=e.toLowerCase();if((S.ex||{})[k])return false;
+ try{const r=await fetch('https://api.dictionaryapi.dev/api/v2/entries/en/'+encodeURIComponent(k));if(!r.ok)return false;const d=await r.json();
+  let x='';(d||[]).forEach(en=>(en.meanings||[]).forEach(m=>(m.definitions||[]).forEach(df=>{if(!x&&df.example)x=df.example})));
+  if(!x||x.length>200)return false;S.ex=S.ex||{};S.exj=S.exj||{};if(S.ex[k])return false;S.ex[k]=x.charAt(0).toUpperCase()+x.slice(1)+(/[.!?]$/.test(x)?'':'.');S.exj[k]='';save();return true}catch(err){return false}}
+function aiPrompt(ws){
+ return `次の英単語について、高校生向けの単語帳データを作ってください。出力は下の形式の行だけにしてください（説明文・見出し・番号・コードブロックは不要です）。
+各単語につき2行ずつ作ります。
+【1行目：例文】 英単語 | 英語の例文（共通テストレベルで20語前後） | 例文の日本語訳
+【2行目：語源】 英単語 | 語の構成（例：in-（中に）+ clude） | 覚え方の解説と意味。　【類】類義語, 類義語　【反】反対語 | 同じ接頭辞・語根の仲間の単語を3つほど
+形式の例：
+increase | The number of visitors to the museum increased from 2,000 to 3,500 last year. | 博物館の訪問者数は昨年、2,000人から3,500人に増えた。
+include | in-（中に）+ clude | in- は「中に」。〜を含む　【類】contain　【反】exclude | involve, insist, inspire
+※語源がはっきりしない単語は、2行目の「語の構成」を空欄にして、解説だけ書いてください。
+単語：
+`+ws.map(w=>w.e+'（'+w.j+'）').join('\n')}
+function addWords(msg){
+ const mine=S.words.filter(x=>x.my);
+ app.innerHTML=`<div class="top"><button class="nv hm" id="awb">ホームへ</button><span class="ct">単語を追加</span><span></span></div><h2>単語を追加する</h2><p class="mu">単語と意味を入れるだけで、単語帳の最後に追加されます。語源のヒントは自動でつき、例文は見つかれば自動でつきます。</p><input class="ti" id="awe" placeholder="英単語（例：resilient）" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false"><input class="ti" id="awj" placeholder="意味（例：回復力のある）" autocomplete="off"><p class="mu" id="awm">${esc(msg||'')}</p><button class="btn" id="awg">追加する</button>${mine.length?`<div class="card" style="text-align:left"><b>追加した単語（${mine.length}語）</b><div id="awl"></div></div><div class="card" style="text-align:left"><b>例文・語源をもっと詳しく作る（無料）</b><p class="mu">ChatGPT や Claude などのAIに、下の依頼文を貼り付けると、例文（日本語訳つき）と語源を作ってくれます。返事をコピーして、「返事を貼り付ける」から入れてください。</p><textarea id="awp" readonly style="min-height:120px"></textarea><button class="btn sec" id="awc">依頼文をコピー</button><button class="btn" id="awr">AIの返事を貼り付ける</button></div>`:''}`;
+ document.getElementById('awb').onclick=home;
+ const m=document.getElementById('awm'),ei=document.getElementById('awe'),ji=document.getElementById('awj');
+ document.getElementById('awg').onclick=async()=>{
+  const half=v=>v.replace(/[！-～]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/　/g,' ').replace(/\s+/g,' ').trim();
+  const e=half(ei.value),j=ji.value.replace(/　/g,' ').trim();
+  if(!e||!j){m.textContent='単語と意味の両方を入力してください。';return}
+  if(!/^[A-Za-z][A-Za-z' -]{0,40}$/.test(e)){m.textContent='英単語は、半角のアルファベットで入力してください。';return}
+  const r=addWordOne(e,j);
+  if(r.dup){m.textContent='「'+r.dup.e+'」は、すでに単語帳に入っています（No.'+(r.dup.n||S.words.indexOf(r.dup)+1)+'）。';return}
+  const got=await autoExample(e);
+  addWords('「'+e+'」を追加しました（No.'+r.w.n+'）。語源：'+(r.ety?'ヒントをつけました':'自動では付けられませんでした')+'／例文：'+(got?'自動でつきました（英語のみ）':'自動では見つかりませんでした')+'。')};
+ [ei,ji].forEach(x=>x.addEventListener('keydown',ev=>{if(ev.key==='Enter')document.getElementById('awg').click()}));
+ if(mine.length){
+  const L=document.getElementById('awl');L.innerHTML=mine.map((x,i)=>`<div class="wl"><span style="flex:1"><b>No.${x.n} ${esc(x.e)}</b><small style="color:var(--mu);margin-left:8px">${esc(x.j)}</small></span><button class="ghost" data-i="${i}" style="margin:0;padding:4px 10px">削除</button></div>`).join('');
+  L.querySelectorAll('button').forEach(b=>{let ar=false;b.onclick=()=>{if(!ar){ar=true;b.textContent='もう一度';return}const x=mine[+b.dataset.i];S.words=S.words.filter(w=>w!==x);const k=x.e.toLowerCase();if(S.ex)delete S.ex[k];if(S.exj)delete S.exj[k];if(S.ety)delete S.ety[k];save();addWords('「'+x.e+'」を削除しました。')}});
+  const pt=document.getElementById('awp');pt.value=aiPrompt(mine);
+  document.getElementById('awc').onclick=async()=>{try{await navigator.clipboard.writeText(pt.value);m.textContent='依頼文をコピーしました。AIに貼り付けてください。'}catch(err){pt.removeAttribute('readonly');pt.focus();pt.select();m.textContent='選択しました。コピーしてください。'}};
+  document.getElementById('awr').onclick=imp}}
+
 function imp(){
  app.innerHTML=`<h1>単語を入れる</h1><p class="mu">1行に1語、「英単語 タブまたはカンマ 意味」の形で貼り付けます。先頭に番号がついた3列（No.・英単語・意味）もそのまま使えます。<b>例文（英単語 | 用法: 例文 | 訳）や語源（英単語 | 構成 | 解説 | 仲間）の行を同じ欄に混ぜて貼っても、自動で振り分けて読み込みます。</b>イラスト（英単語 | &lt;svg…&gt;）の行も混ぜて貼れます。範囲の指定は単語にだけ使われます。</p><div class="card" style="text-align:left"><b>いちばん簡単：ファイルから一括で読み込む</b><p class="mu">単語・例文・語源が入った、コクタンの単語帳のテキストファイルを選ぶだけで、まとめて入ります。</p><input type="file" id="fi" accept=".txt,text/plain"></div><textarea id="ta" placeholder="abandon,捨てる&#10;ability,能力"></textarea><div class="rg">使う範囲：No.<input id="r1" type="number" min="1" placeholder="最初"> 〜 <input id="r2" type="number" min="1" placeholder="最後"></div><p class="mu" id="msg"></p><button class="btn" id="go">読み込む</button><button class="btn sec" id="bk">${S.words.length?'キャンセル':'戻る'}</button><button class="ghost" id="smp">サンプル10語で試す</button>`;
  const fi=document.getElementById('fi');fi.onchange=()=>{const f=fi.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{ta.value=rd.result;document.getElementById('go').click()};rd.readAsText(f,'utf-8')};
@@ -465,7 +522,9 @@ function importBook(txt){
  const ex={},exj={},ety={};
  xl.forEach(l=>{const q=l.split('|');if(q.length<2)return;const e=q[0].trim().toLowerCase(),t=q[1].trim();if(!e||!t)return;ex[e]=t;exj[e]=q.slice(2).join('|').trim()});
  tl.forEach(l=>{const q=l.split('|').map(x=>x.trim());if(q.length<2||!q[0])return;ety[q[0].toLowerCase()]={a:q[1],b:q[2]||'',c:q[3]||''}});
- const same=(S.words||[]).length===w.length&&S.words[0]&&S.words[0].e===w[0].e&&S.words[w.length-1].e===w[w.length-1].e;
+ const mine=(S.words||[]).filter(x=>x.my),old=(S.words||[]).filter(x=>!x.my);
+ const same=old.length===w.length&&old[0]&&old[0].e===w[0].e&&old[old.length-1].e===w[w.length-1].e;
+ {const exo=S.ex||{},exjo=S.exj||{},etyo=S.ety||{};let mx=Math.max(0,...w.map(x=>x.n||0));mine.forEach(x=>{const k=x.e.toLowerCase();if(seen.has(k))return;seen.add(k);w.push({...x,n:++mx});if(exo[k]&&!ex[k]){ex[k]=exo[k];exj[k]=exjo[k]||''}if(etyo[k]&&!ety[k])ety[k]=etyo[k]})}
  S={...S,words:w,prog:same?(S.prog||{}):{},ex,exj,ety,svg:S.svg||{},bookV:BOOKV};save();return w.length}
 const BOOKV=2;
 async function unlock(manual){
